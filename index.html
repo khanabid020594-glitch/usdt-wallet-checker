@@ -1,699 +1,348 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>USDT Wallet Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:linear-gradient(135deg,#087c68,#13b99b);color:white;min-height:100vh}
-header{text-align:center;padding:24px;font-size:22px;font-weight:bold}
-main{max-width:600px;margin:20px auto;padding:15px}
-.card{background:white;color:#17483e;padding:24px 20px;border-radius:18px;text-align:center;box-shadow:0 10px 35px #004b3c55;margin-bottom:18px}
-h1{font-size:25px}
-h2{font-size:21px}
-p{color:#607b73;line-height:1.6;overflow-wrap:anywhere}
-button,select,input{width:100%;padding:14px;margin:8px 0;border:1px solid #ccdcd6;border-radius:9px;font-size:15px}
-button{background:#079b7e;color:white;font-weight:bold;cursor:pointer;border:0}
-button:disabled{opacity:.5}
-input,select{background:white;color:#17483e}
-#result,.report{display:none;background:#effaf5;padding:15px;margin-top:18px;border-radius:12px;text-align:left;overflow-wrap:anywhere}
-#status{font-weight:bold;color:#07865f}
-.small{font-size:12px}
-.address{font-size:13px;overflow-wrap:anywhere;background:#effaf5;padding:12px;border-radius:8px}
-footer{text-align:center;padding:22px;font-size:12px}
-.warning{background:#fff5df;padding:12px;border-radius:9px;color:#77551c;font-size:13px}
-.history-list{margin-top:14px;text-align:left}
-.history-item{background:#effaf5;border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
-.history-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}
-.history-item p{margin:7px 0;font-size:13px}
-.history-item a{color:#07865f;font-weight:bold;overflow-wrap:anywhere}
-.history-status{font-size:13px;font-weight:bold;color:#07865f}
-.details-box{display:none;background:#effaf5;border-radius:10px;padding:14px;margin-top:14px;text-align:left;overflow-wrap:anywhere}
-.details-box p{font-size:13px;margin:8px 0}
-.details-box a{color:#07865f;font-weight:bold}
-.qr-wrap{display:flex;justify-content:center;margin:14px auto;background:#fff;padding:12px;border-radius:12px;width:max-content;max-width:100%}
-.qr-wrap img{width:190px;height:190px;max-width:100%;object-fit:contain}
-.approval-result{display:none;background:#effaf5;padding:14px;border-radius:10px;margin-top:12px;text-align:left;overflow-wrap:anywhere}
-.approval-result p{font-size:13px;margin:8px 0}
+body{
+  margin:0;
+  padding:18px;
+  background:#101827;
+  color:#fff;
+  font-family:Arial,sans-serif
+}
+.container{max-width:600px;margin:auto}
+h1{text-align:center;color:#26c6a0}
+.card{
+  background:#1c293b;
+  padding:20px;
+  border-radius:14px;
+  margin:16px 0;
+  border:1px solid #34445a
+}
+h2{font-size:19px;margin-top:0;color:#26c6a0}
+input,select{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #53647a;
+  background:#101827;
+  color:#fff;
+  font-size:15px
+}
+button{
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:0;
+  border-radius:8px;
+  background:#20b995;
+  color:#061b18;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#34445a;color:white}
+.result{
+  background:#101827;
+  padding:12px;
+  border-radius:8px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+  font-size:14px;
+  line-height:1.6
+}
+.small{font-size:12px;color:#aab8c8;line-height:1.5}
+.address{overflow-wrap:anywhere}
 </style>
 </head>
+
 <body>
-<header>🛡️ USDT Wallet Dashboard</header>
-<main>
+<div class="container">
+
+<h1>USDT Wallet Dashboard</h1>
 
 <div class="card">
-<h1>Wallet Dashboard</h1>
-<p>Connect Trust Wallet to check your USDT.</p>
-<label for="network">Select Network</label>
-<select id="network" onchange="networkChanged()">
-<option value="eth">Ethereum (ERC-20)</option>
-<option value="tron">TRON (TRC-20)</option>
+<h2>Wallet Connection</h2>
+
+<select id="network">
+<option value="eth">Ethereum Mainnet (ERC20)</option>
+<option value="tron">TRON Mainnet (TRC20)</option>
 </select>
-<button id="connectButton" onclick="connectWallet()">Connect Trust Wallet</button>
-<input id="address" placeholder="Connected wallet address" readonly>
+
+<button onclick="connectWallet()">Connect Trust Wallet</button>
+
+<div class="result">
+<div>Status: <span id="status">Not Connected</span></div>
+<div class="address">Wallet: <span id="walletAddress">-</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>USDT Balance</h2>
 <button onclick="checkBalance()">Check USDT Balance</button>
-<div id="result">
-<h3>Wallet Report</h3>
-<p id="status">Waiting...</p>
-<p id="wallet"></p>
-<p id="networkName"></p>
-<p id="balance"></p>
-</div>
+<div class="result" id="balanceResult">Balance will appear here.</div>
 </div>
 
 <div class="card">
-<h2>📥 Receive USDT</h2>
-<p>Your receiving address on the selected network:</p>
-<div id="receiveAddress" class="address">Connect wallet first.</div>
-<div class="qr-wrap"><img id="receiveQR" alt="Wallet receive address QR code" src="" style="display:none"></div>
-<p class="small">Scan this QR code to copy/use the public wallet address. Confirm the network before sending.</p>
-<button onclick="copyAddress()">Copy Receive Address</button>
-<p class="small">Only receive USDT on the selected network.</p>
+<h2>Receive USDT</h2>
+<p class="small">Share your connected wallet address to receive USDT on the selected network.</p>
+<div class="result address" id="receiveAddress">Connect your wallet first.</div>
+<button class="secondary" onclick="copyAddress()">Copy Receive Address</button>
 </div>
 
 <div class="card">
-<h2>📤 Send USDT</h2>
-<input id="recipient" placeholder="Receiver wallet address" autocomplete="off">
-<input id="sendAmount" type="number" min="0.000001" step="0.000001" placeholder="USDT amount">
-<div class="warning">
-Check the receiver address and network carefully. Blockchain transfers usually cannot be reversed. Network fees are separate.
-</div>
-<button id="sendButton" onclick="sendUSDT()">Review and Send USDT</button>
-<div id="sendResult" class="report">
-<p id="sendStatus"></p>
-<p id="txHash"></p>
-</div>
+<h2>Send USDT</h2>
+
+<input id="receiver" placeholder="Receiver wallet address">
+<input id="amount" type="number" placeholder="USDT Amount" min="0" step="any">
+
+<p class="small">
+Check the receiver address and selected network carefully.
+The transaction must be confirmed in Trust Wallet.
+</p>
+
+<button onclick="sendUSDT()">Send USDT</button>
+<div class="result" id="sendResult">Transaction status will appear here.</div>
 </div>
 
 <div class="card">
-<h2>📜 Ethereum USDT Transaction History</h2>
-<p>Latest USDT transfers for the connected Ethereum wallet.</p>
-<button id="historyButton" onclick="loadUSDTHistory()">Load Transaction History</button>
-<p id="historyStatus" class="history-status">Connect your Ethereum wallet first.</p>
-<div id="historyList" class="history-list"></div>
-<div id="transactionDetails" class="details-box">
-<h3>Transaction Details</h3>
-<p id="detailsStatus">Select a transaction.</p>
-<div id="detailsContent"></div>
-</div>
-<p class="small">History is read from Ethereum blockchain explorer data. It does not include non-USDT transfers.</p>
+<h2>USDT Approval Checker</h2>
+
+<p class="small">
+This checks the allowance already granted to a specific Ethereum spender contract.
+It does not grant approval or transfer tokens.
+</p>
+
+<input id="spenderAddress" placeholder="Ethereum spender contract address">
+
+<button onclick="checkAllowance()">Check USDT Allowance</button>
+
+<div class="result" id="allowanceResult">Allowance information will appear here.</div>
 </div>
 
-<div class="card">
-<h2>🛡️ USDT Approval Checker</h2>
-<p>Check how much USDT a specific Ethereum app or spender address is allowed to move from your wallet.</p>
-<input id="spenderAddress" placeholder="Paste spender / app contract address" autocomplete="off">
-<div class="warning">This checks one spender address at a time. It does not automatically discover every app you have ever approved. Never enter your recovery phrase or private key.</div>
-<button id="approvalButton" onclick="checkUSDTAllowance()">Check USDT Permission</button>
-<div id="approvalResult" class="approval-result">
-<p id="approvalStatus"></p>
-<p id="approvalOwner"></p>
-<p id="approvalSpender"></p>
-<p id="approvalAmount"></p>
-<p id="approvalRisk"></p>
-<a id="approvalExplorer" href="#" target="_blank" rel="noopener noreferrer">View spender on Etherscan</a>
 </div>
-</div>
-
-<div class="card">
-<h2>🧪 Demo Token Approval</h2>
-<p>This is a practice-only approval simulation. It does not call the USDT contract, send a blockchain transaction, or give any app permission to spend tokens.</p>
-<div class="warning">Demo only: the unlimited approval shown here is a local visual simulation. No real USDT approval is created.</div>
-<button id="demoApprovalButton" onclick="simulateDemoApproval()">Simulate Unlimited Approval</button>
-<button type="button" onclick="resetDemoApproval()" style="background:#647b73">Reset Demo</button>
-<div id="demoApprovalResult" class="approval-result" aria-live="polite">
-<p id="demoApprovalStatus"></p>
-<p id="demoApprovalWallet"></p>
-<p id="demoApprovalAllowance"></p>
-<p id="demoApprovalNote"></p>
-</div>
-</div>
-
-</main>
-<footer>Educational project. Never share your seed phrase or private key.</footer>
 
 <script>
-const ETH_USDT="0xdAC17F958D2ee523a2206206994597C13D831ec7";
-const TRON_USDT="TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+const ETH_USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+const TRON_USDT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
-let ethProvider=null;
-let tronProvider=null;
-let tronWebInstance=null;
-let connectedAddress="";
-let connectedNetwork="";
+let wallet = "";
+let provider = null;
 
-function show(id,value){
- document.getElementById(id).textContent=value;
+function selectedNetwork(){
+  return document.getElementById("network").value;
 }
 
-function currentNetwork(){
- return document.getElementById("network").value;
-}
-
-function getEthereumProvider(){
- return window.trustwallet?.ethereum || window.ethereum;
-}
-
-function getTronProvider(){
- return window.trustwallet?.tron || window.tron;
-}
-
-function networkChanged(){
- connectedAddress="";
- connectedNetwork="";
- tronWebInstance=null;
- document.getElementById("address").value="";
- show("receiveAddress","Connect wallet first.");
- document.getElementById("receiveQR").style.display="none";
- document.getElementById("receiveQR").src="";
- document.getElementById("approvalResult").style.display="none";
- document.getElementById("result").style.display="none";
- show("status","Select network and connect wallet.");
+function setStatus(message){
+  document.getElementById("status").innerText = message;
 }
 
 async function connectWallet(){
- const network=currentNetwork();
- const button=document.getElementById("connectButton");
- button.disabled=true;
- show("status","Connecting wallet...");
+  try{
+    const network = selectedNetwork();
 
- try{
-  connectedAddress="";
-  connectedNetwork="";
+    if(network === "eth"){
+      provider = window.trustwallet?.ethereum || window.ethereum;
 
-  if(network==="eth"){
-   ethProvider=getEthereumProvider();
+      if(!provider){
+        throw new Error("Ethereum wallet provider not found. Open this site in Trust Wallet browser.");
+      }
 
-   if(!ethProvider){
-    throw Error("Open this website inside Trust Wallet browser.");
-   }
+      const accounts = await provider.request({
+        method:"eth_requestAccounts"
+      });
 
-   const accounts=await ethProvider.request({
-    method:"eth_requestAccounts"
-   });
+      wallet = accounts[0];
 
-   if(!accounts || !accounts.length){
-    throw Error("No Ethereum account returned.");
-   }
+      const chain = await provider.request({
+        method:"eth_chainId"
+      });
 
-   const chain=await ethProvider.request({
-    method:"eth_chainId"
-   });
+      if(chain !== "0x1"){
+        throw new Error("Please switch Trust Wallet to Ethereum Mainnet.");
+      }
 
-   if(chain!=="0x1"){
-    throw Error("Switch Trust Wallet to Ethereum Mainnet.");
-   }
+    }else{
+      const tron = window.tronWeb;
 
-   connectedAddress=accounts[0];
+      if(!tron || !tron.ready){
+        throw new Error("TRON wallet not found. Open this site in Trust Wallet browser.");
+      }
 
-  }else{
-   tronProvider=getTronProvider();
+      wallet = tron.defaultAddress.base58;
+      provider = tron;
+    }
 
-   if(!tronProvider || !tronProvider.request){
-    throw Error("TRON provider not found. Open this site directly inside Trust Wallet browser.");
-   }
+    document.getElementById("walletAddress").innerText = wallet;
+    document.getElementById("receiveAddress").innerText = wallet;
+    setStatus("Connected");
 
-   const accounts=await tronProvider.request({
-    method:"eth_requestAccounts"
-   });
-
-   tronWebInstance=tronProvider.tronWeb;
-
-   if(!tronWebInstance){
-    throw Error("Trust Wallet did not provide TronWeb after authorization. Close and reopen this page inside Trust Wallet browser.");
-   }
-
-   let accountAddress="";
-
-   if(Array.isArray(accounts) && typeof accounts[0]==="string"){
-    accountAddress=accounts[0];
-   }else if(accounts && typeof accounts.address==="string"){
-    accountAddress=accounts.address;
-   }else if(accounts && accounts.data && typeof accounts.data.address==="string"){
-    accountAddress=accounts.data.address;
-   }
-
-   const walletAddress=
-    tronWebInstance.defaultAddress?.base58 ||
-    tronWebInstance.address?.base58 ||
-    accountAddress;
-
-   if(!walletAddress){
-    throw Error("Wallet permission received, but no TRON address was returned. Please check the Trust Wallet connection.");
-   }
-
-   if(!tronWebInstance.isAddress || !tronWebInstance.isAddress(walletAddress)){
-    throw Error("TRON wallet returned an invalid address.");
-   }
-
-   connectedAddress=walletAddress;
+  }catch(error){
+    setStatus("Connection failed");
+    alert(error.message);
   }
-
-  connectedNetwork=network;
-  document.getElementById("address").value=connectedAddress;
-  show("receiveAddress",connectedAddress);
-  if(network==="eth"){
-   const qr=document.getElementById("receiveQR");
-   qr.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(connectedAddress);
-   qr.style.display="block";
-  }else{
-   document.getElementById("receiveQR").style.display="none";
-  }
-  show("status","Wallet connected successfully.");
-  alert("Wallet connected successfully!");
-
- }catch(e){
-  connectedAddress="";
-  connectedNetwork="";
-  tronWebInstance=null;
-  show("status","Connection failed: "+e.message);
-  alert(e.message);
- }finally{
-  button.disabled=false;
- }
 }
 
 async function checkBalance(){
- const network=currentNetwork();
- const address=connectedAddress;
+  try{
+    if(!wallet) throw new Error("Connect wallet first.");
 
- document.getElementById("result").style.display="block";
- show("wallet","Wallet: "+address);
- show("networkName",network==="eth"?"Network: Ethereum ERC-20":"Network: TRON TRC-20");
- show("status","Checking blockchain...");
- show("balance","USDT Balance: Loading...");
+    if(selectedNetwork() === "eth"){
+      const data = "0x70a08231" + wallet.slice(2).toLowerCase().padStart(64,"0");
 
- try{
-  if(!address || connectedNetwork!==network){
-   throw Error("Connect wallet on this network first.");
+      const result = await provider.request({
+        method:"eth_call",
+        params:[{
+          to:ETH_USDT,
+          data:data
+        },"latest"]
+      });
+
+      const raw = BigInt(result);
+      const balance = Number(raw) / 1e6;
+
+      document.getElementById("balanceResult").innerText =
+        balance.toFixed(6) + " USDT";
+
+    }else{
+      const tron = window.tronWeb;
+      const contract = await tron.contract().at(TRON_USDT);
+      const raw = await contract.balanceOf(wallet).call();
+
+      const balance = Number(raw.toString()) / 1e6;
+
+      document.getElementById("balanceResult").innerText =
+        balance.toFixed(6) + " USDT";
+    }
+
+  }catch(error){
+    document.getElementById("balanceResult").innerText = error.message;
   }
-
-  if(network==="eth"){
-   const provider=ethProvider || getEthereumProvider();
-   const chain=await provider.request({method:"eth_chainId"});
-
-   if(chain!=="0x1") throw Error("Switch to Ethereum Mainnet.");
-
-   const data="0x70a08231"+address.slice(2).toLowerCase().padStart(64,"0");
-
-   const raw=await provider.request({
-    method:"eth_call",
-    params:[{to:ETH_USDT,data},"latest"]
-   });
-
-   const amount=Number(BigInt(raw))/1e6;
-   show("balance","Tether USDT: "+amount.toLocaleString("en-US",{maximumFractionDigits:6}));
-
-  }else{
-   const tw=tronWebInstance || tronProvider?.tronWeb;
-
-   if(!tw || !tw.address || !tw.address.toHex){
-    throw Error("TRON wallet is not connected. Connect again.");
-   }
-
-   if(!tw.isAddress(address)){
-    throw Error("Invalid TRON address.");
-   }
-
-   const ownerHex=tw.address.toHex(address);
-   const parameter=ownerHex.replace(/^41/,"").padStart(64,"0");
-
-   const response=await fetch("https://api.trongrid.io/wallet/triggerconstantcontract",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-     owner_address:ownerHex,
-     contract_address:tw.address.toHex(TRON_USDT),
-     function_selector:"balanceOf(address)",
-     parameter:parameter,
-     visible:false
-    })
-   });
-
-   const data=await response.json();
-
-   if(!data.constant_result || !data.constant_result[0]){
-    throw Error("TRON balance request failed.");
-   }
-
-   const amount=Number(BigInt("0x"+data.constant_result[0]))/1e6;
-   show("balance","Tether USDT: "+amount.toLocaleString("en-US",{maximumFractionDigits:6}));
-  }
-
-  show("status","Balance check successful.");
-
- }catch(e){
-  show("status","Could not retrieve balance: "+e.message);
-  show("balance","Balance unavailable");
- }
-}
-
-function parseUSDTAmount(value){
- const v=String(value).trim();
-
- if(!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(v)){
-  throw Error("Enter a valid amount with maximum 6 decimal places.");
- }
-
- const parts=v.split(".");
- const whole=parts[0];
- const fraction=(parts[1] || "").padEnd(6,"0");
- const units=BigInt(whole)*1000000n+BigInt(fraction || "0");
-
- if(units<=0n) throw Error("Amount must be greater than zero.");
- return units;
-}
-
-async function sendUSDT(){
- const network=currentNetwork();
- const recipient=document.getElementById("recipient").value.trim();
- const amount=document.getElementById("sendAmount").value.trim();
-
- document.getElementById("sendResult").style.display="block";
- show("sendStatus","Preparing transaction...");
- show("txHash","");
-
- const button=document.getElementById("sendButton");
- button.disabled=true;
-
- try{
-  if(!connectedAddress || connectedNetwork!==network){
-   throw Error("Connect your wallet on the selected network first.");
-  }
-
-  const units=parseUSDTAmount(amount);
-
-  if(network==="eth"){
-   if(!/^0x[a-fA-F0-9]{40}$/.test(recipient)){
-    throw Error("Enter a valid Ethereum receiver address.");
-   }
-
-   const provider=ethProvider || getEthereumProvider();
-   const chain=await provider.request({method:"eth_chainId"});
-
-   if(chain!=="0x1") throw Error("Switch to Ethereum Mainnet.");
-
-   const toField="0x"+recipient.slice(2).toLowerCase().padStart(64,"0");
-   const amountField=units.toString(16).padStart(64,"0");
-   const data="0xa9059cbb"+toField+amountField;
-
-   if(!confirm("Send "+amount+" USDT on Ethereum?\n\nTo: "+recipient+"\n\nTrust Wallet will ask you to approve the transaction.")){
-    show("sendStatus","Transaction cancelled.");
-    return;
-   }
-
-   show("sendStatus","Waiting for Trust Wallet approval...");
-
-   const tx=await provider.request({
-    method:"eth_sendTransaction",
-    params:[{from:connectedAddress,to:ETH_USDT,data:data}]
-   });
-
-   show("sendStatus","Transaction submitted. Check confirmation on the blockchain.");
-   show("txHash","Transaction ID: "+tx);
-
-  }else{
-   const tw=tronWebInstance || tronProvider?.tronWeb;
-
-   if(!tw || !tw.isAddress || !tw.isAddress(recipient)){
-    throw Error("Connect TRON wallet and enter a valid TRON receiver address.");
-   }
-
-   if(!confirm("Send "+amount+" USDT on TRON?\n\nTo: "+recipient+"\n\nTrust Wallet will ask you to approve the transaction.")){
-    show("sendStatus","Transaction cancelled.");
-    return;
-   }
-
-   show("sendStatus","Waiting for Trust Wallet approval...");
-
-   const contract=await tw.contract().at(TRON_USDT);
-   const tx=await contract.transfer(recipient,units.toString()).send();
-
-   show("sendStatus","Transaction submitted. Check confirmation on the blockchain.");
-   show("txHash","Transaction ID: "+(typeof tx==="string"?tx:JSON.stringify(tx)));
-  }
-
- }catch(e){
-  show("sendStatus","Transaction failed or cancelled: "+e.message);
- }finally{
-  button.disabled=false;
- }
-}
-
-async function loadUSDTHistory(){
- const status=document.getElementById("historyStatus");
- const list=document.getElementById("historyList");
- const button=document.getElementById("historyButton");
- list.innerHTML="";
-
- if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
-  status.textContent="Connect your Ethereum wallet first.";
-  return;
- }
-
- button.disabled=true;
- status.textContent="Loading latest USDT transfers...";
-
- try{
-  const url="https://eth.blockscout.com/api/v2/addresses/"+encodeURIComponent(connectedAddress)+
-   "/token-transfers?type=ERC-20&token="+encodeURIComponent(ETH_USDT);
-
-  const response=await fetch(url);
-
-  if(!response.ok) throw Error("Explorer response: "+response.status);
-
-  const data=await response.json();
-
-  if(!Array.isArray(data.items)) throw Error("Transaction data format not recognized.");
-
-  if(data.items.length===0){
-   status.textContent="No USDT transfers found for this wallet.";
-   return;
-  }
-
-  const wallet=connectedAddress.toLowerCase();
-
-  data.items.forEach(item=>{
-   const from=(item.from && item.from.hash) ? item.from.hash : "";
-   const to=(item.to && item.to.hash) ? item.to.hash : "";
-   const isSent=from.toLowerCase()===wallet;
-   const direction=isSent ? "Sent" : "Received";
-   const total=item.total || {};
-   const decimals=Number(total.decimals ?? (item.token && item.token.decimals) ?? 6);
-   const raw=String(total.value ?? "0");
-   let amountText=raw;
-
-   try{
-    const base=BigInt(raw);
-    const divisor=10n ** BigInt(Math.max(0,Math.min(36,decimals)));
-    const whole=base/divisor;
-    const fraction=(base%divisor).toString().padStart(decimals,"0").replace(/0+$/,"");
-    amountText=whole.toString()+(fraction ? "."+fraction : "");
-   }catch(e){}
-
-   const hash=item.tx_hash || (item.transaction && item.transaction.hash) || "";
-   const timestamp=item.timestamp || (item.block && item.block.timestamp) || "";
-   let dateText="Date unavailable";
-
-   if(timestamp){
-    const parsed=new Date(timestamp);
-    if(!Number.isNaN(parsed.getTime())) dateText=parsed.toLocaleString();
-   }
-
-   const card=document.createElement("div");
-   card.className="history-item";
-
-   const top=document.createElement("div");
-   top.className="history-top";
-
-   const dir=document.createElement("span");
-   dir.textContent=direction;
-
-   const amt=document.createElement("span");
-   amt.textContent=(isSent ? "−" : "+")+amountText+" USDT";
-
-   top.append(dir,amt);
-
-   const date=document.createElement("p");
-   date.textContent=dateText;
-
-   const addressLine=document.createElement("p");
-   addressLine.textContent=(isSent ? "To: " : "From: ")+(isSent ? to : from);
-
-   card.append(top,date,addressLine);
-
-   if(hash){
-    const detailButton=document.createElement("button");
-    detailButton.type="button";
-    detailButton.textContent="View full details";
-    detailButton.onclick=()=>loadTransactionDetails(hash);
-    card.append(detailButton);
-
-    const link=document.createElement("a");
-    link.href="https://etherscan.io/tx/"+encodeURIComponent(hash);
-    link.target="_blank";
-    link.rel="noopener noreferrer";
-    link.textContent="View transaction on Etherscan";
-    card.append(link);
-   }
-
-   list.append(card);
-  });
-
-  status.textContent="Showing "+data.items.length+" latest USDT transfer(s).";
-
- }catch(e){
-  status.textContent="Could not load history: "+e.message;
- }finally{
-  button.disabled=false;
- }
-}
-
-async function loadTransactionDetails(hash){
- const box=document.getElementById("transactionDetails");
- const status=document.getElementById("detailsStatus");
- const content=document.getElementById("detailsContent");
-
- box.style.display="block";
- content.innerHTML="";
- status.textContent="Loading transaction details...";
-
- try{
-  if(!/^0x[a-fA-F0-9]{64}$/.test(hash)){
-   throw Error("Invalid transaction hash.");
-  }
-
-  const response=await fetch("https://eth.blockscout.com/api/v2/transactions/"+encodeURIComponent(hash));
-
-  if(!response.ok) throw Error("Explorer response: "+response.status);
-
-  const tx=await response.json();
-
-  const rows=[
-   ["Status",tx.status || tx.result || "Unavailable"],
-   ["Block number",tx.block_number ?? "Unavailable"],
-   ["From",tx.from?.hash || "Unavailable"],
-   ["To",tx.to?.hash || "Unavailable"],
-   ["Gas used",tx.gas_used ?? "Unavailable"],
-   ["Transaction fee",tx.fee?.value ? (Number(tx.fee.value)/1e18).toFixed(8)+" ETH" : "Unavailable"],
-   ["Confirmations",tx.confirmations ?? "Unavailable"],
-   ["Timestamp",tx.timestamp ? new Date(tx.timestamp).toLocaleString() : "Unavailable"]
-  ];
-
-  rows.forEach(([label,value])=>{
-   const p=document.createElement("p");
-   p.textContent=label+": "+value;
-   content.append(p);
-  });
-
-  const a=document.createElement("a");
-  a.href="https://etherscan.io/tx/"+encodeURIComponent(hash);
-  a.target="_blank";
-  a.rel="noopener noreferrer";
-  a.textContent="Open on Etherscan";
-  content.append(a);
-
-  status.textContent="Transaction information loaded.";
-
- }catch(e){
-  status.textContent="Could not load details: "+e.message;
- }
-}
-
-async function checkUSDTAllowance(){
- const box=document.getElementById("approvalResult");
- const status=document.getElementById("approvalStatus");
- const button=document.getElementById("approvalButton");
- const spender=document.getElementById("spenderAddress").value.trim();
- box.style.display="block";
- status.textContent="Checking USDT permission...";
- button.disabled=true;
- try{
-  if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
-   throw Error("Connect your Ethereum wallet first.");
-  }
-  if(!/^0x[a-fA-F0-9]{40}$/.test(spender)){
-   throw Error("Enter a valid Ethereum spender contract/address.");
-  }
-  const provider=ethProvider || getEthereumProvider();
-  if(!provider) throw Error("Ethereum wallet provider not found.");
-  const chain=await provider.request({method:"eth_chainId"});
-  if(chain!=="0x1") throw Error("Switch Trust Wallet to Ethereum Mainnet.");
-
-  const ownerWord=connectedAddress.slice(2).toLowerCase().padStart(64,"0");
-  const spenderWord=spender.slice(2).toLowerCase().padStart(64,"0");
-  const callData="0xdd62ed3e"+ownerWord+spenderWord;
-  const raw=await provider.request({
-   method:"eth_call",
-   params:[{to:ETH_USDT,data:callData},"latest"]
-  });
-  const allowance=BigInt(raw);
-  const max=(1n<<256n)-1n;
-  const whole=allowance/1000000n;
-  const fraction=(allowance%1000000n).toString().padStart(6,"0").replace(/0+$/,"");
-  const formatted=whole.toString()+(fraction?"."+fraction:"");
-  show("approvalOwner","Wallet: "+connectedAddress);
-  show("approvalSpender","Spender: "+spender);
-  show("approvalAmount","USDT allowance: "+(allowance===max?"Unlimited":formatted+" USDT"));
-  show("approvalRisk",allowance===0n
-   ?"No USDT spending permission is currently set for this spender."
-   :allowance===max
-    ?"Warning: this spender has an unlimited USDT allowance. Only revoke it through a trusted wallet/explorer if you recognize it and no longer need it."
-    :"This spender can move up to the allowance shown above, subject to the token contract and remaining allowance.");
-  const link=document.getElementById("approvalExplorer");
-  link.href="https://etherscan.io/address/"+encodeURIComponent(spender);
-  status.textContent="Allowance check completed on Ethereum.";
- }catch(e){
-  status.textContent="Could not check allowance: "+e.message;
-  show("approvalOwner","");
-  show("approvalSpender","");
-  show("approvalAmount","");
-  show("approvalRisk","");
- }finally{
-  button.disabled=false;
- }
-}
-
-function simulateDemoApproval(){
- const box=document.getElementById("demoApprovalResult");
- box.style.display="block";
- if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
-  show("demoApprovalStatus","Connect your Ethereum wallet first to start the demo.");
-  show("demoApprovalWallet","");
-  show("demoApprovalAllowance","");
-  show("demoApprovalNote","No blockchain permission has been requested or granted.");
-  return;
- }
- // Local-only simulation: deliberately makes no wallet/provider or blockchain call.
- show("demoApprovalStatus","Demo approval simulated successfully (local display only).");
- show("demoApprovalWallet","Connected wallet: "+connectedAddress);
- show("demoApprovalAllowance","Demo allowance: UNLIMITED (simulation)");
- show("demoApprovalNote","This is not a real USDT allowance. No transaction was sent and no spender can access your tokens.");
-}
-
-function resetDemoApproval(){
- document.getElementById("demoApprovalResult").style.display="none";
- show("demoApprovalStatus","");
- show("demoApprovalWallet","");
- show("demoApprovalAllowance","");
- show("demoApprovalNote","");
 }
 
 async function copyAddress(){
- if(!connectedAddress || connectedNetwork!==currentNetwork()){
-  alert("Connect wallet on the selected network first.");
-  return;
- }
+  if(!wallet){
+    alert("Connect wallet first.");
+    return;
+  }
 
- try{
-  await navigator.clipboard.writeText(connectedAddress);
-  alert("Wallet address copied.");
- }catch(e){
-  alert("Copy not available. Please copy the address manually.");
- }
+  try{
+    await navigator.clipboard.writeText(wallet);
+    alert("Wallet address copied.");
+  }catch(error){
+    alert("Copy failed. Please copy the address manually.");
+  }
 }
+
+async function sendUSDT(){
+  const receiver = document.getElementById("receiver").value.trim();
+  const amount = document.getElementById("amount").value.trim();
+  const output = document.getElementById("sendResult");
+
+  try{
+    if(!wallet) throw new Error("Connect wallet first.");
+    if(!receiver) throw new Error("Enter receiver address.");
+    if(!amount || Number(amount) <= 0) throw new Error("Enter a valid amount.");
+
+    const rawAmount = BigInt(Math.round(Number(amount) * 1e6));
+
+    if(selectedNetwork() === "eth"){
+      if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)){
+        throw new Error("Invalid Ethereum address.");
+      }
+
+      const data =
+        "0xa9059cbb" +
+        receiver.slice(2).toLowerCase().padStart(64,"0") +
+        rawAmount.toString(16).padStart(64,"0");
+
+      const txHash = await provider.request({
+        method:"eth_sendTransaction",
+        params:[{
+          from:wallet,
+          to:ETH_USDT,
+          value:"0x0",
+          data:data
+        }]
+      });
+
+      output.innerText = "Transaction submitted: " + txHash;
+
+    }else{
+      const tron = window.tronWeb;
+
+      if(!tron.isAddress(receiver)){
+        throw new Error("Invalid TRON address.");
+      }
+
+      const contract = await tron.contract().at(TRON_USDT);
+
+      const tx = await contract.transfer(
+        receiver,
+        rawAmount.toString()
+      ).send();
+
+      output.innerText = "Transaction submitted: " + tx;
+    }
+
+  }catch(error){
+    output.innerText = "Transaction failed: " + error.message;
+  }
+}
+
+async function checkAllowance(){
+  const spender = document.getElementById("spenderAddress").value.trim();
+  const output = document.getElementById("allowanceResult");
+
+  try{
+    if(!wallet) throw new Error("Connect wallet first.");
+    if(selectedNetwork() !== "eth"){
+      throw new Error("Allowance checker is available for Ethereum USDT only.");
+    }
+
+    if(!/^0x[a-fA-F0-9]{40}$/.test(spender)){
+      throw new Error("Enter a valid Ethereum contract address.");
+    }
+
+    const ownerPart = wallet.slice(2).toLowerCase().padStart(64,"0");
+    const spenderPart = spender.slice(2).toLowerCase().padStart(64,"0");
+
+    const data = "0xdd62ed3e" + ownerPart + spenderPart;
+
+    const result = await provider.request({
+      method:"eth_call",
+      params:[{
+        to:ETH_USDT,
+        data:data
+      },"latest"]
+    });
+
+    const raw = BigInt(result);
+    const allowance = Number(raw) / 1e6;
+
+    output.innerText =
+      "Current allowance: " + allowance.toFixed(6) + " USDT";
+
+  }catch(error){
+    output.innerText = error.message;
+  }
+}
+
+document.getElementById("network").addEventListener("change",()=>{
+  wallet = "";
+  provider = null;
+
+  document.getElementById("walletAddress").innerText = "-";
+  document.getElementById("receiveAddress").innerText = "Connect your wallet first.";
+  document.getElementById("balanceResult").innerText = "Balance will appear here.";
+  setStatus("Not Connected");
+});
 </script>
 </body>
 </html>
