@@ -27,27 +27,20 @@ footer{text-align:center;padding:22px;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>🛡️ USDT Wallet Dashboard</header>
-
 <main>
 
 <div class="card">
 <h1>Wallet Dashboard</h1>
-<p>Connect Trust Wallet to manage and check your USDT.</p>
-
+<p>Connect Trust Wallet to check your USDT.</p>
 <label for="network">Select Network</label>
 <select id="network" onchange="networkChanged()">
 <option value="eth">Ethereum (ERC-20)</option>
 <option value="tron">TRON (TRC-20)</option>
 </select>
-
-<button onclick="connectWallet()">Connect Trust Wallet</button>
-
+<button id="connectButton" onclick="connectWallet()">Connect Trust Wallet</button>
 <input id="address" placeholder="Connected wallet address" readonly>
-
 <button onclick="checkBalance()">Check USDT Balance</button>
-
 <div id="result">
 <h3>Wallet Report</h3>
 <p id="status">Waiting...</p>
@@ -67,17 +60,12 @@ footer{text-align:center;padding:22px;font-size:12px}
 
 <div class="card">
 <h2>📤 Send USDT</h2>
-<p>Enter the receiver's wallet address and amount.</p>
-
 <input id="recipient" placeholder="Receiver wallet address" autocomplete="off">
 <input id="sendAmount" type="number" min="0.000001" step="0.000001" placeholder="USDT amount">
-
 <div class="warning">
 Check the receiver address and network carefully. Blockchain transfers usually cannot be reversed. Network fees are separate.
 </div>
-
 <button id="sendButton" onclick="sendUSDT()">Review and Send USDT</button>
-
 <div id="sendResult" class="report">
 <p id="sendStatus"></p>
 <p id="txHash"></p>
@@ -85,10 +73,7 @@ Check the receiver address and network carefully. Blockchain transfers usually c
 </div>
 
 </main>
-
-<footer>
-Educational project. Never share your seed phrase or private key.
-</footer>
+<footer>Educational project. Never share your seed phrase or private key.</footer>
 
 <script>
 const ETH_USDT="0xdAC17F958D2ee523a2206206994597C13D831ec7";
@@ -96,6 +81,7 @@ const TRON_USDT="TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
 let ethProvider=null;
 let tronProvider=null;
+let tronWebInstance=null;
 let connectedAddress="";
 let connectedNetwork="";
 
@@ -107,27 +93,34 @@ function currentNetwork(){
  return document.getElementById("network").value;
 }
 
+function getEthereumProvider(){
+ return window.trustwallet?.ethereum || window.ethereum;
+}
+
+function getTronProvider(){
+ return window.trustwallet?.tron || window.tron;
+}
+
 function networkChanged(){
  connectedAddress="";
  connectedNetwork="";
+ tronWebInstance=null;
  document.getElementById("address").value="";
  show("receiveAddress","Connect wallet first.");
  document.getElementById("result").style.display="none";
  show("status","Select network and connect wallet.");
 }
 
-function getEthereumProvider(){
- return window.trustwallet?.ethereum || window.ethereum;
-}
-
-function getTronProvider(){
- return window.trustwallet?.tron;
-}
-
 async function connectWallet(){
  const network=currentNetwork();
+ const button=document.getElementById("connectButton");
+ button.disabled=true;
+ show("status","Connecting wallet...");
 
  try{
+  connectedAddress="";
+  connectedNetwork="";
+
   if(network==="eth"){
    ethProvider=getEthereumProvider();
 
@@ -156,33 +149,64 @@ async function connectWallet(){
   }else{
    tronProvider=getTronProvider();
 
-   if(!tronProvider){
-    throw Error("TRON provider not found. Open this site inside Trust Wallet browser.");
+   if(!tronProvider || !tronProvider.request){
+    throw Error("TRON provider not found. Open this site directly inside Trust Wallet browser.");
    }
 
-   await tronProvider.request({
+   // Ask Trust Wallet for permission once, from this button click.
+   const accounts=await tronProvider.request({
     method:"eth_requestAccounts"
    });
 
-   const tw=tronProvider.tronWeb;
+   // Read tronWeb AFTER authorization.
+   tronWebInstance=tronProvider.tronWeb;
 
-   if(!tw || !tw.defaultAddress || !tw.defaultAddress.base58){
-    throw Error("TRON account not authorized. Reconnect inside Trust Wallet.");
+   if(!tronWebInstance){
+    throw Error("Trust Wallet did not provide TronWeb after authorization. Close and reopen this page inside Trust Wallet browser.");
    }
 
-   connectedAddress=tw.defaultAddress.base58;
+   // Some wallet versions expose the address in the request response;
+   // others expose it through tronWeb.defaultAddress.
+   let accountAddress="";
+
+   if(Array.isArray(accounts) && typeof accounts[0]==="string"){
+    accountAddress=accounts[0];
+   }else if(accounts && typeof accounts.address==="string"){
+    accountAddress=accounts.address;
+   }else if(accounts && accounts.data && typeof accounts.data.address==="string"){
+    accountAddress=accounts.data.address;
+   }
+
+   const walletAddress=
+    tronWebInstance.defaultAddress?.base58 ||
+    tronWebInstance.address?.base58 ||
+    accountAddress;
+
+   if(!walletAddress){
+    throw Error("Wallet permission received, but no TRON address was returned. Please check the Trust Wallet connection.");
+   }
+
+   if(!tronWebInstance.isAddress || !tronWebInstance.isAddress(walletAddress)){
+    throw Error("TRON wallet returned an invalid address.");
+   }
+
+   connectedAddress=walletAddress;
   }
 
   connectedNetwork=network;
   document.getElementById("address").value=connectedAddress;
   show("receiveAddress",connectedAddress);
   show("status","Wallet connected successfully.");
-
   alert("Wallet connected successfully!");
 
  }catch(e){
+  connectedAddress="";
+  connectedNetwork="";
+  tronWebInstance=null;
   show("status","Connection failed: "+e.message);
   alert(e.message);
+ }finally{
+  button.disabled=false;
  }
 }
 
@@ -215,14 +239,17 @@ async function checkBalance(){
    });
 
    const amount=Number(BigInt(raw))/1e6;
-
    show("balance","Tether USDT: "+amount.toLocaleString("en-US",{maximumFractionDigits:6}));
 
   }else{
-   const tw=tronProvider?.tronWeb;
+   const tw=tronWebInstance || tronProvider?.tronWeb;
 
-   if(!tw || !tw.isAddress(address)){
-    throw Error("Connect a valid TRON wallet first.");
+   if(!tw || !tw.address || !tw.address.toHex){
+    throw Error("TRON wallet is not connected. Connect again.");
+   }
+
+   if(!tw.isAddress(address)){
+    throw Error("Invalid TRON address.");
    }
 
    const ownerHex=tw.address.toHex(address);
@@ -247,7 +274,6 @@ async function checkBalance(){
    }
 
    const amount=Number(BigInt("0x"+data.constant_result[0]))/1e6;
-
    show("balance","Tether USDT: "+amount.toLocaleString("en-US",{maximumFractionDigits:6}));
   }
 
@@ -272,7 +298,6 @@ function parseUSDTAmount(value){
  const units=BigInt(whole)*1000000n+BigInt(fraction || "0");
 
  if(units<=0n) throw Error("Amount must be greater than zero.");
-
  return units;
 }
 
@@ -309,12 +334,7 @@ async function sendUSDT(){
    const amountField=units.toString(16).padStart(64,"0");
    const data="0xa9059cbb"+toField+amountField;
 
-   const confirmed=confirm(
-    "Send "+amount+" USDT on Ethereum?\n\nTo: "+recipient+
-    "\n\nThe transaction will require approval in Trust Wallet."
-   );
-
-   if(!confirmed){
+   if(!confirm("Send "+amount+" USDT on Ethereum?\n\nTo: "+recipient+"\n\nTrust Wallet will ask you to approve the transaction.")){
     show("sendStatus","Transaction cancelled.");
     return;
    }
@@ -323,29 +343,20 @@ async function sendUSDT(){
 
    const tx=await provider.request({
     method:"eth_sendTransaction",
-    params:[{
-     from:connectedAddress,
-     to:ETH_USDT,
-     data:data
-    }]
+    params:[{from:connectedAddress,to:ETH_USDT,data:data}]
    });
 
-   show("sendStatus","Transaction submitted.");
+   show("sendStatus","Transaction submitted. Check confirmation on the blockchain.");
    show("txHash","Transaction ID: "+tx);
 
   }else{
-   const tw=tronProvider?.tronWeb;
+   const tw=tronWebInstance || tronProvider?.tronWeb;
 
-   if(!tw || !tw.isAddress(recipient)){
-    throw Error("Enter a valid TRON receiver address.");
+   if(!tw || !tw.isAddress || !tw.isAddress(recipient)){
+    throw Error("Connect TRON wallet and enter a valid TRON receiver address.");
    }
 
-   const confirmed=confirm(
-    "Send "+amount+" USDT on TRON?\n\nTo: "+recipient+
-    "\n\nThe transaction will require approval in Trust Wallet."
-   );
-
-   if(!confirmed){
+   if(!confirm("Send "+amount+" USDT on TRON?\n\nTo: "+recipient+"\n\nTrust Wallet will ask you to approve the transaction.")){
     show("sendStatus","Transaction cancelled.");
     return;
    }
@@ -353,17 +364,11 @@ async function sendUSDT(){
    show("sendStatus","Waiting for Trust Wallet approval...");
 
    const contract=await tw.contract().at(TRON_USDT);
+   const tx=await contract.transfer(recipient,units.toString()).send();
 
-   const tx=await contract.transfer(
-    recipient,
-    units.toString()
-   ).send();
-
-   show("sendStatus","Transaction submitted.");
+   show("sendStatus","Transaction submitted. Check confirmation on the blockchain.");
    show("txHash","Transaction ID: "+(typeof tx==="string"?tx:JSON.stringify(tx)));
   }
-
-  alert("Transaction submitted. Check its status on the blockchain before assuming it is confirmed.");
 
  }catch(e){
   show("sendStatus","Transaction failed or cancelled: "+e.message);
