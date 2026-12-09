@@ -30,6 +30,9 @@ footer{text-align:center;padding:22px;font-size:12px}
 .history-item p{margin:7px 0;font-size:13px}
 .history-item a{color:#07865f;font-weight:bold;overflow-wrap:anywhere}
 .history-status{font-size:13px;font-weight:bold;color:#07865f}
+.details-box{display:none;background:#effaf5;border-radius:10px;padding:14px;margin-top:14px;text-align:left;overflow-wrap:anywhere}
+.details-box p{font-size:13px;margin:8px 0}
+.details-box a{color:#07865f;font-weight:bold}
 </style>
 </head>
 <body>
@@ -84,6 +87,11 @@ Check the receiver address and network carefully. Blockchain transfers usually c
 <button id="historyButton" onclick="loadUSDTHistory()">Load Transaction History</button>
 <p id="historyStatus" class="history-status">Connect your Ethereum wallet first.</p>
 <div id="historyList" class="history-list"></div>
+<div id="transactionDetails" class="details-box">
+<h3>Transaction Details</h3>
+<p id="detailsStatus">Select a transaction.</p>
+<div id="detailsContent"></div>
+</div>
 <p class="small">History is read from Ethereum blockchain explorer data. It does not include non-USDT transfers.</p>
 </div>
 
@@ -471,6 +479,12 @@ async function loadUSDTHistory(){
    card.append(top,date,addressLine);
 
    if(hash){
+    const detailButton=document.createElement("button");
+    detailButton.type="button";
+    detailButton.textContent="View full details";
+    detailButton.onclick=()=>loadTransactionDetails(hash);
+    card.append(detailButton);
+
     const link=document.createElement("a");
     link.href="https://etherscan.io/tx/"+encodeURIComponent(hash);
     link.target="_blank";
@@ -488,6 +502,57 @@ async function loadUSDTHistory(){
   status.textContent="Could not load history: "+e.message;
  }finally{
   button.disabled=false;
+ }
+}
+
+async function loadTransactionDetails(hash){
+ const box=document.getElementById("transactionDetails");
+ const status=document.getElementById("detailsStatus");
+ const content=document.getElementById("detailsContent");
+
+ box.style.display="block";
+ content.innerHTML="";
+ status.textContent="Loading transaction details...";
+
+ try{
+  if(!/^0x[a-fA-F0-9]{64}$/.test(hash)){
+   throw Error("Invalid transaction hash.");
+  }
+
+  const response=await fetch("https://eth.blockscout.com/api/v2/transactions/"+encodeURIComponent(hash));
+
+  if(!response.ok) throw Error("Explorer response: "+response.status);
+
+  const tx=await response.json();
+
+  const rows=[
+   ["Status",tx.status || tx.result || "Unavailable"],
+   ["Block number",tx.block_number ?? "Unavailable"],
+   ["From",tx.from?.hash || "Unavailable"],
+   ["To",tx.to?.hash || "Unavailable"],
+   ["Gas used",tx.gas_used ?? "Unavailable"],
+   ["Transaction fee",tx.fee?.value ? (Number(tx.fee.value)/1e18).toFixed(8)+" ETH" : "Unavailable"],
+   ["Confirmations",tx.confirmations ?? "Unavailable"],
+   ["Timestamp",tx.timestamp ? new Date(tx.timestamp).toLocaleString() : "Unavailable"]
+  ];
+
+  rows.forEach(([label,value])=>{
+   const p=document.createElement("p");
+   p.textContent=label+": "+value;
+   content.append(p);
+  });
+
+  const a=document.createElement("a");
+  a.href="https://etherscan.io/tx/"+encodeURIComponent(hash);
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  a.textContent="Open on Etherscan";
+  content.append(a);
+
+  status.textContent="Transaction information loaded.";
+
+ }catch(e){
+  status.textContent="Could not load details: "+e.message;
  }
 }
 
