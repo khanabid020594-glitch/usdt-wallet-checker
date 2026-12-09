@@ -33,6 +33,10 @@ footer{text-align:center;padding:22px;font-size:12px}
 .details-box{display:none;background:#effaf5;border-radius:10px;padding:14px;margin-top:14px;text-align:left;overflow-wrap:anywhere}
 .details-box p{font-size:13px;margin:8px 0}
 .details-box a{color:#07865f;font-weight:bold}
+.qr-wrap{display:flex;justify-content:center;margin:14px auto;background:#fff;padding:12px;border-radius:12px;width:max-content;max-width:100%}
+.qr-wrap img{width:190px;height:190px;max-width:100%;object-fit:contain}
+.approval-result{display:none;background:#effaf5;padding:14px;border-radius:10px;margin-top:12px;text-align:left;overflow-wrap:anywhere}
+.approval-result p{font-size:13px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -63,6 +67,8 @@ footer{text-align:center;padding:22px;font-size:12px}
 <h2>📥 Receive USDT</h2>
 <p>Your receiving address on the selected network:</p>
 <div id="receiveAddress" class="address">Connect wallet first.</div>
+<div class="qr-wrap"><img id="receiveQR" alt="Wallet receive address QR code" src="" style="display:none"></div>
+<p class="small">Scan this QR code to copy/use the public wallet address. Confirm the network before sending.</p>
 <button onclick="copyAddress()">Copy Receive Address</button>
 <p class="small">Only receive USDT on the selected network.</p>
 </div>
@@ -95,6 +101,21 @@ Check the receiver address and network carefully. Blockchain transfers usually c
 <p class="small">History is read from Ethereum blockchain explorer data. It does not include non-USDT transfers.</p>
 </div>
 
+<div class="card">
+<h2>🛡️ USDT Approval Checker</h2>
+<p>Check how much USDT a specific Ethereum app or spender address is allowed to move from your wallet.</p>
+<input id="spenderAddress" placeholder="Paste spender / app contract address" autocomplete="off">
+<div class="warning">This checks one spender address at a time. It does not automatically discover every app you have ever approved. Never enter your recovery phrase or private key.</div>
+<button id="approvalButton" onclick="checkUSDTAllowance()">Check USDT Permission</button>
+<div id="approvalResult" class="approval-result">
+<p id="approvalStatus"></p>
+<p id="approvalOwner"></p>
+<p id="approvalSpender"></p>
+<p id="approvalAmount"></p>
+<p id="approvalRisk"></p>
+<a id="approvalExplorer" href="#" target="_blank" rel="noopener noreferrer">View spender on Etherscan</a>
+</div>
+</div>
 </main>
 <footer>Educational project. Never share your seed phrase or private key.</footer>
 
@@ -130,6 +151,9 @@ function networkChanged(){
  tronWebInstance=null;
  document.getElementById("address").value="";
  show("receiveAddress","Connect wallet first.");
+ document.getElementById("receiveQR").style.display="none";
+ document.getElementById("receiveQR").src="";
+ document.getElementById("approvalResult").style.display="none";
  document.getElementById("result").style.display="none";
  show("status","Select network and connect wallet.");
 }
@@ -215,6 +239,15 @@ async function connectWallet(){
   connectedNetwork=network;
   document.getElementById("address").value=connectedAddress;
   show("receiveAddress",connectedAddress);
+
+  if(network==="eth"){
+   const qr=document.getElementById("receiveQR");
+   qr.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(connectedAddress);
+   qr.style.display="block";
+  }else{
+   document.getElementById("receiveQR").style.display="none";
+  }
+
   show("status","Wallet connected successfully.");
   alert("Wallet connected successfully!");
 
@@ -553,6 +586,70 @@ async function loadTransactionDetails(hash){
 
  }catch(e){
   status.textContent="Could not load details: "+e.message;
+ }
+}
+
+async function checkUSDTAllowance(){
+ const box=document.getElementById("approvalResult");
+ const status=document.getElementById("approvalStatus");
+ const button=document.getElementById("approvalButton");
+ const spender=document.getElementById("spenderAddress").value.trim();
+ box.style.display="block";
+ status.textContent="Checking USDT permission...";
+ button.disabled=true;
+
+ try{
+  if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
+   throw Error("Connect your Ethereum wallet first.");
+  }
+
+  if(!/^0x[a-fA-F0-9]{40}$/.test(spender)){
+   throw Error("Enter a valid Ethereum spender contract/address.");
+  }
+
+  const provider=ethProvider || getEthereumProvider();
+  if(!provider) throw Error("Ethereum wallet provider not found.");
+
+  const chain=await provider.request({method:"eth_chainId"});
+  if(chain!=="0x1") throw Error("Switch Trust Wallet to Ethereum Mainnet.");
+
+  const ownerWord=connectedAddress.slice(2).toLowerCase().padStart(64,"0");
+  const spenderWord=spender.slice(2).toLowerCase().padStart(64,"0");
+  const callData="0xdd62ed3e"+ownerWord+spenderWord;
+
+  const raw=await provider.request({
+   method:"eth_call",
+   params:[{to:ETH_USDT,data:callData},"latest"]
+  });
+
+  const allowance=BigInt(raw);
+  const max=(1n<<256n)-1n;
+  const whole=allowance/1000000n;
+  const fraction=(allowance%1000000n).toString().padStart(6,"0").replace(/0+$/,"");
+  const formatted=whole.toString()+(fraction?"."+fraction:"");
+
+  show("approvalOwner","Wallet: "+connectedAddress);
+  show("approvalSpender","Spender: "+spender);
+  show("approvalAmount","USDT allowance: "+(allowance===max?"Unlimited":formatted+" USDT"));
+
+  show("approvalRisk",allowance===0n
+   ?"No USDT spending permission is currently set for this spender."
+   :allowance===max
+    ?"Warning: this spender has an unlimited USDT allowance. Only revoke it through a trusted wallet/explorer if you recognize it and no longer need it."
+    :"This spender can move up to the allowance shown above, subject to the token contract and remaining allowance.");
+
+  const link=document.getElementById("approvalExplorer");
+  link.href="https://etherscan.io/address/"+encodeURIComponent(spender);
+  status.textContent="Allowance check completed on Ethereum.";
+
+ }catch(e){
+  status.textContent="Could not check allowance: "+e.message;
+  show("approvalOwner","");
+  show("approvalSpender","");
+  show("approvalAmount","");
+  show("approvalRisk","");
+ }finally{
+  button.disabled=false;
  }
 }
 
