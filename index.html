@@ -1,1 +1,99 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USDT Wallet Security Checker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:linear-gradient(135deg,#087c68,#13b99b);color:white;min-height:100vh}
+header{text-align:center;padding:25px;font-size:22px;font-weight:bold}
+main{max-width:600px;margin:35px auto;padding:15px}
+.card{background:white;color:#17483e;padding:28px 22px;border-radius:18px;text-align:center;box-shadow:0 10px 35px #004b3c55}
+h1{font-size:27px}
+p{color:#607b73;line-height:1.6}
+input{width:100%;padding:15px;margin:12px 0;border:1px solid #ccdcd6;border-radius:9px;font-size:15px}
+button{background:#079b7e;color:white;border:0;padding:14px 20px;border-radius:9px;font-size:15px;font-weight:bold;margin:7px;cursor:pointer}
+button:hover{background:#08745f}
+#result{display:none;background:#effaf5;padding:17px;margin-top:20px;border-radius:12px;text-align:left;overflow-wrap:anywhere}
+#status{font-weight:bold;color:#07865f}
+footer{text-align:center;padding:25px;font-size:13px}
+</style>
+</head>
+<body>
+<header>🛡️ USDT Wallet Security Checker</header>
+<main>
+<div class="card">
+<h1>Wallet Security Check</h1>
+<p>Connect your wallet or enter a public BNB Chain address to check USDT balance.</p>
+<button onclick="connectWallet()">Connect Trust Wallet</button>
+<input id="address" placeholder="Enter wallet address (0x...)">
+<button onclick="checkWallet()">Check Now</button>
+<div id="result">
+<h3>Wallet Report</h3>
+<p id="status">Checking...</p>
+<p id="wallet"></p>
+<p id="network"></p>
+<p id="balance"></p>
+</div>
+</div>
+</main>
+<footer>Educational project | Never share your seed phrase or private key.</footer>
+<script>
+const TOKEN="0x55d398326f99059fF775485246999027B3197955";
+const RPC="https://bsc-dataseed.binance.org/";
+
+function show(id,value){
+document.getElementById(id).textContent=value;
+}
+
+async function connectWallet(){
+if(!window.ethereum){
+alert("Open this website in Trust Wallet browser or a compatible wallet.");
+return;
+}
+try{
+const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+document.getElementById("address").value=accounts[0];
+await checkWallet();
+}catch(e){alert("Wallet connection cancelled or failed.");}
+}
+
+async function checkWallet(){
+const address=document.getElementById("address").value.trim();
+if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+alert("Enter a valid public wallet address.");
+return;
+}
+document.getElementById("result").style.display="block";
+show("status","Checking blockchain...");
+show("wallet","Wallet: "+address);
+show("balance","USDT Balance: Loading...");
+
+try{
+const data="0x70a08231"+address.slice(2).toLowerCase().padStart(64,"0");
+const response=await fetch(RPC,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+jsonrpc:"2.0",method:"eth_call",
+params:[{to:TOKEN,data:data},"latest"],id:1
+})
+});
+const result=await response.json();
+if(result.error||!result.result)throw Error("RPC error");
+const raw=BigInt(result.result);
+const amount=Number(raw)/1e18;
+show("status","Balance check successful");
+show("network","Network: BNB Smart Chain");
+show("balance","USDT Balance: "+amount.toLocaleString("en-US",{maximumFractionDigits:6})+" USDT");
+}catch(e){
+show("status","Could not retrieve balance. Please try again.");
+show("balance","Balance unavailable");
+}
+}
+</script>
+</body>
+</html>
