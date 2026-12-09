@@ -24,6 +24,12 @@ input,select{background:white;color:#17483e}
 .address{font-size:13px;overflow-wrap:anywhere;background:#effaf5;padding:12px;border-radius:8px}
 footer{text-align:center;padding:22px;font-size:12px}
 .warning{background:#fff5df;padding:12px;border-radius:9px;color:#77551c;font-size:13px}
+.history-list{margin-top:14px;text-align:left}
+.history-item{background:#effaf5;border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.history-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}
+.history-item p{margin:7px 0;font-size:13px}
+.history-item a{color:#07865f;font-weight:bold;overflow-wrap:anywhere}
+.history-status{font-size:13px;font-weight:bold;color:#07865f}
 </style>
 </head>
 <body>
@@ -70,6 +76,15 @@ Check the receiver address and network carefully. Blockchain transfers usually c
 <p id="sendStatus"></p>
 <p id="txHash"></p>
 </div>
+</div>
+
+<div class="card">
+<h2>📜 Ethereum USDT Transaction History</h2>
+<p>Latest USDT transfers for the connected Ethereum wallet.</p>
+<button id="historyButton" onclick="loadUSDTHistory()">Load Transaction History</button>
+<p id="historyStatus" class="history-status">Connect your Ethereum wallet first.</p>
+<div id="historyList" class="history-list"></div>
+<p class="small">History is read from Ethereum blockchain explorer data. It does not include non-USDT transfers.</p>
 </div>
 
 </main>
@@ -153,20 +168,16 @@ async function connectWallet(){
     throw Error("TRON provider not found. Open this site directly inside Trust Wallet browser.");
    }
 
-   // Ask Trust Wallet for permission once, from this button click.
    const accounts=await tronProvider.request({
     method:"eth_requestAccounts"
    });
 
-   // Read tronWeb AFTER authorization.
    tronWebInstance=tronProvider.tronWeb;
 
    if(!tronWebInstance){
     throw Error("Trust Wallet did not provide TronWeb after authorization. Close and reopen this page inside Trust Wallet browser.");
    }
 
-   // Some wallet versions expose the address in the request response;
-   // others expose it through tronWeb.defaultAddress.
    let accountAddress="";
 
    if(Array.isArray(accounts) && typeof accounts[0]==="string"){
@@ -372,6 +383,109 @@ async function sendUSDT(){
 
  }catch(e){
   show("sendStatus","Transaction failed or cancelled: "+e.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+async function loadUSDTHistory(){
+ const status=document.getElementById("historyStatus");
+ const list=document.getElementById("historyList");
+ const button=document.getElementById("historyButton");
+ list.innerHTML="";
+
+ if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
+  status.textContent="Connect your Ethereum wallet first.";
+  return;
+ }
+
+ button.disabled=true;
+ status.textContent="Loading latest USDT transfers...";
+
+ try{
+  const url="https://eth.blockscout.com/api/v2/addresses/"+encodeURIComponent(connectedAddress)+
+   "/token-transfers?type=ERC-20&token="+encodeURIComponent(ETH_USDT);
+
+  const response=await fetch(url);
+
+  if(!response.ok) throw Error("Explorer response: "+response.status);
+
+  const data=await response.json();
+
+  if(!Array.isArray(data.items)) throw Error("Transaction data format not recognized.");
+
+  if(data.items.length===0){
+   status.textContent="No USDT transfers found for this wallet.";
+   return;
+  }
+
+  const wallet=connectedAddress.toLowerCase();
+
+  data.items.forEach(item=>{
+   const from=(item.from && item.from.hash) ? item.from.hash : "";
+   const to=(item.to && item.to.hash) ? item.to.hash : "";
+   const isSent=from.toLowerCase()===wallet;
+   const direction=isSent ? "Sent" : "Received";
+   const total=item.total || {};
+   const decimals=Number(total.decimals ?? (item.token && item.token.decimals) ?? 6);
+   const raw=String(total.value ?? "0");
+   let amountText=raw;
+
+   try{
+    const base=BigInt(raw);
+    const divisor=10n ** BigInt(Math.max(0,Math.min(36,decimals)));
+    const whole=base/divisor;
+    const fraction=(base%divisor).toString().padStart(decimals,"0").replace(/0+$/,"");
+    amountText=whole.toString()+(fraction ? "."+fraction : "");
+   }catch(e){}
+
+   const hash=item.tx_hash || (item.transaction && item.transaction.hash) || "";
+   const timestamp=item.timestamp || (item.block && item.block.timestamp) || "";
+   let dateText="Date unavailable";
+
+   if(timestamp){
+    const parsed=new Date(timestamp);
+    if(!Number.isNaN(parsed.getTime())) dateText=parsed.toLocaleString();
+   }
+
+   const card=document.createElement("div");
+   card.className="history-item";
+
+   const top=document.createElement("div");
+   top.className="history-top";
+
+   const dir=document.createElement("span");
+   dir.textContent=direction;
+
+   const amt=document.createElement("span");
+   amt.textContent=(isSent ? "−" : "+")+amountText+" USDT";
+
+   top.append(dir,amt);
+
+   const date=document.createElement("p");
+   date.textContent=dateText;
+
+   const addressLine=document.createElement("p");
+   addressLine.textContent=(isSent ? "To: " : "From: ")+(isSent ? to : from);
+
+   card.append(top,date,addressLine);
+
+   if(hash){
+    const link=document.createElement("a");
+    link.href="https://etherscan.io/tx/"+encodeURIComponent(hash);
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="View transaction on Etherscan";
+    card.append(link);
+   }
+
+   list.append(card);
+  });
+
+  status.textContent="Showing "+data.items.length+" latest USDT transfer(s).";
+
+ }catch(e){
+  status.textContent="Could not load history: "+e.message;
  }finally{
   button.disabled=false;
  }
