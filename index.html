@@ -116,6 +116,21 @@ Check the receiver address and network carefully. Blockchain transfers usually c
 <a id="approvalExplorer" href="#" target="_blank" rel="noopener noreferrer">View spender on Etherscan</a>
 </div>
 </div>
+
+<div class="card">
+<h2>🧪 Demo Token Approval</h2>
+<p>This is a practice-only approval simulation. It does not call the USDT contract, send a blockchain transaction, or give any app permission to spend tokens.</p>
+<div class="warning">Demo only: the unlimited approval shown here is a local visual simulation. No real USDT approval is created.</div>
+<button id="demoApprovalButton" onclick="simulateDemoApproval()">Simulate Unlimited Approval</button>
+<button type="button" onclick="resetDemoApproval()" style="background:#647b73">Reset Demo</button>
+<div id="demoApprovalResult" class="approval-result" aria-live="polite">
+<p id="demoApprovalStatus"></p>
+<p id="demoApprovalWallet"></p>
+<p id="demoApprovalAllowance"></p>
+<p id="demoApprovalNote"></p>
+</div>
+</div>
+
 </main>
 <footer>Educational project. Never share your seed phrase or private key.</footer>
 
@@ -239,7 +254,6 @@ async function connectWallet(){
   connectedNetwork=network;
   document.getElementById("address").value=connectedAddress;
   show("receiveAddress",connectedAddress);
-
   if(network==="eth"){
    const qr=document.getElementById("receiveQR");
    qr.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(connectedAddress);
@@ -247,7 +261,6 @@ async function connectWallet(){
   }else{
    document.getElementById("receiveQR").style.display="none";
   }
-
   show("status","Wallet connected successfully.");
   alert("Wallet connected successfully!");
 
@@ -597,51 +610,41 @@ async function checkUSDTAllowance(){
  box.style.display="block";
  status.textContent="Checking USDT permission...";
  button.disabled=true;
-
  try{
   if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
    throw Error("Connect your Ethereum wallet first.");
   }
-
   if(!/^0x[a-fA-F0-9]{40}$/.test(spender)){
    throw Error("Enter a valid Ethereum spender contract/address.");
   }
-
   const provider=ethProvider || getEthereumProvider();
   if(!provider) throw Error("Ethereum wallet provider not found.");
-
   const chain=await provider.request({method:"eth_chainId"});
   if(chain!=="0x1") throw Error("Switch Trust Wallet to Ethereum Mainnet.");
 
   const ownerWord=connectedAddress.slice(2).toLowerCase().padStart(64,"0");
   const spenderWord=spender.slice(2).toLowerCase().padStart(64,"0");
   const callData="0xdd62ed3e"+ownerWord+spenderWord;
-
   const raw=await provider.request({
    method:"eth_call",
    params:[{to:ETH_USDT,data:callData},"latest"]
   });
-
   const allowance=BigInt(raw);
   const max=(1n<<256n)-1n;
   const whole=allowance/1000000n;
   const fraction=(allowance%1000000n).toString().padStart(6,"0").replace(/0+$/,"");
   const formatted=whole.toString()+(fraction?"."+fraction:"");
-
   show("approvalOwner","Wallet: "+connectedAddress);
   show("approvalSpender","Spender: "+spender);
   show("approvalAmount","USDT allowance: "+(allowance===max?"Unlimited":formatted+" USDT"));
-
   show("approvalRisk",allowance===0n
    ?"No USDT spending permission is currently set for this spender."
    :allowance===max
     ?"Warning: this spender has an unlimited USDT allowance. Only revoke it through a trusted wallet/explorer if you recognize it and no longer need it."
     :"This spender can move up to the allowance shown above, subject to the token contract and remaining allowance.");
-
   const link=document.getElementById("approvalExplorer");
   link.href="https://etherscan.io/address/"+encodeURIComponent(spender);
   status.textContent="Allowance check completed on Ethereum.";
-
  }catch(e){
   status.textContent="Could not check allowance: "+e.message;
   show("approvalOwner","");
@@ -651,6 +654,31 @@ async function checkUSDTAllowance(){
  }finally{
   button.disabled=false;
  }
+}
+
+function simulateDemoApproval(){
+ const box=document.getElementById("demoApprovalResult");
+ box.style.display="block";
+ if(!connectedAddress || connectedNetwork!=="eth" || currentNetwork()!=="eth"){
+  show("demoApprovalStatus","Connect your Ethereum wallet first to start the demo.");
+  show("demoApprovalWallet","");
+  show("demoApprovalAllowance","");
+  show("demoApprovalNote","No blockchain permission has been requested or granted.");
+  return;
+ }
+ // Local-only simulation: deliberately makes no wallet/provider or blockchain call.
+ show("demoApprovalStatus","Demo approval simulated successfully (local display only).");
+ show("demoApprovalWallet","Connected wallet: "+connectedAddress);
+ show("demoApprovalAllowance","Demo allowance: UNLIMITED (simulation)");
+ show("demoApprovalNote","This is not a real USDT allowance. No transaction was sent and no spender can access your tokens.");
+}
+
+function resetDemoApproval(){
+ document.getElementById("demoApprovalResult").style.display="none";
+ show("demoApprovalStatus","");
+ show("demoApprovalWallet","");
+ show("demoApprovalAllowance","");
+ show("demoApprovalNote","");
 }
 
 async function copyAddress(){
