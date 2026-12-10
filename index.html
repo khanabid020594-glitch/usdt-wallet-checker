@@ -1,82 +1,37 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>USDT Wallet Dashboard</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  padding:18px;
-  background:#101827;
-  color:#fff;
-  font-family:Arial,sans-serif
-}
+body{margin:0;padding:18px;background:#101827;color:#fff;font-family:Arial,sans-serif}
 .container{max-width:600px;margin:auto}
 h1{text-align:center;color:#26c6a0}
-.card{
-  background:#1c293b;
-  padding:20px;
-  border-radius:14px;
-  margin:16px 0;
-  border:1px solid #34445a
-}
+.card{background:#1c293b;padding:20px;border-radius:14px;margin:16px 0;border:1px solid #34445a}
 h2{font-size:19px;margin-top:0;color:#26c6a0}
-input,select{
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border-radius:8px;
-  border:1px solid #53647a;
-  background:#101827;
-  color:#fff;
-  font-size:15px
-}
-button{
-  width:100%;
-  padding:13px;
-  margin-top:10px;
-  border:0;
-  border-radius:8px;
-  background:#20b995;
-  color:#061b18;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer
-}
+input,select{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #53647a;background:#101827;color:#fff;font-size:15px}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;background:#20b995;color:#061b18;font-size:16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#34445a;color:white}
-.result{
-  background:#101827;
-  padding:12px;
-  border-radius:8px;
-  margin-top:12px;
-  overflow-wrap:anywhere;
-  font-size:14px;
-  line-height:1.6
-}
+.result{background:#101827;padding:12px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .small{font-size:12px;color:#aab8c8;line-height:1.5}
 .address{overflow-wrap:anywhere}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h1>USDT Wallet Dashboard</h1>
 
 <div class="card">
 <h2>Wallet Connection</h2>
-
 <select id="network">
 <option value="eth">Ethereum Mainnet (ERC20)</option>
 <option value="tron">TRON Mainnet (TRC20)</option>
 </select>
-
 <button onclick="connectWallet()">Connect Trust Wallet</button>
-
 <div class="result">
 <div>Status: <span id="status">Not Connected</span></div>
 <div class="address">Wallet: <span id="walletAddress">-</span></div>
@@ -98,39 +53,41 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="card">
 <h2>Send USDT</h2>
-
 <input id="receiver" placeholder="Receiver wallet address">
 <input id="amount" type="number" placeholder="USDT Amount" min="0" step="any">
-
-<p class="small">
-Check the receiver address and selected network carefully.
-The transaction must be confirmed in Trust Wallet.
-</p>
-
+<p class="small">Check receiver address and network carefully. Confirm the transaction in Trust Wallet.</p>
 <button onclick="sendUSDT()">Send USDT</button>
 <div class="result" id="sendResult">Transaction status will appear here.</div>
 </div>
 
 <div class="card">
-<h2>USDT Approval Checker</h2>
-
-<p class="small">
-This checks the allowance already granted to a specific Ethereum spender contract.
-It does not grant approval or transfer tokens.
-</p>
-
-<input id="spenderAddress" placeholder="Ethereum spender contract address">
-
-<button onclick="checkAllowance()">Check USDT Allowance</button>
-
-<div class="result" id="allowanceResult">Allowance information will appear here.</div>
+<h2>USDT Approval</h2>
+<p class="small">The spender address will be configured later. Approval is limited to a maximum of 1 USDT. No approval will be sent until a valid address is configured.</p>
+<div class="result address">
+Spender Address: <span id="spenderDisplay">Not configured yet</span>
+</div>
+<input id="approvalAmount" type="number" value="1" min="0.000001" max="1" step="0.000001" placeholder="Approval amount (max 1 USDT)">
+<button id="approveButton" onclick="approveUSDT()" disabled>Approve USDT</button>
+<div class="result" id="approvalResult">Waiting for spender address configuration.</div>
 </div>
 
+<div class="card">
+<h2>USDT Approval Checker</h2>
+<p class="small">Checks the current allowance for the configured spender. It does not grant approval or transfer tokens.</p>
+<div class="result address">
+Spender Address: <span id="checkerSpender">Not configured yet</span>
+</div>
+<button onclick="checkAllowance()">Check USDT Allowance</button>
+<div class="result" id="allowanceResult">Allowance information will appear here.</div>
+</div>
 </div>
 
 <script>
 const ETH_USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
 const TRON_USDT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+
+// Add the verified deployed spender address here later.
+const SPENDER_ADDRESS = "";
 
 let wallet = "";
 let provider = null;
@@ -143,38 +100,33 @@ function setStatus(message){
   document.getElementById("status").innerText = message;
 }
 
+function validSpender(){
+  return /^0x[a-fA-F0-9]{40}$/.test(SPENDER_ADDRESS);
+}
+
+function updateSpenderDisplay(){
+  const value = validSpender() ? SPENDER_ADDRESS : "Not configured yet";
+  document.getElementById("spenderDisplay").innerText = value;
+  document.getElementById("checkerSpender").innerText = value;
+  document.getElementById("approveButton").disabled = !validSpender();
+}
+
 async function connectWallet(){
   try{
     const network = selectedNetwork();
 
     if(network === "eth"){
       provider = window.trustwallet?.ethereum || window.ethereum;
+      if(!provider) throw new Error("Open this site in Trust Wallet browser.");
 
-      if(!provider){
-        throw new Error("Ethereum wallet provider not found. Open this site in Trust Wallet browser.");
-      }
-
-      const accounts = await provider.request({
-        method:"eth_requestAccounts"
-      });
-
+      const accounts = await provider.request({method:"eth_requestAccounts"});
       wallet = accounts[0];
 
-      const chain = await provider.request({
-        method:"eth_chainId"
-      });
-
-      if(chain !== "0x1"){
-        throw new Error("Please switch Trust Wallet to Ethereum Mainnet.");
-      }
-
+      const chain = await provider.request({method:"eth_chainId"});
+      if(chain !== "0x1") throw new Error("Please switch Trust Wallet to Ethereum Mainnet.");
     }else{
       const tron = window.tronWeb;
-
-      if(!tron || !tron.ready){
-        throw new Error("TRON wallet not found. Open this site in Trust Wallet browser.");
-      }
-
+      if(!tron || !tron.ready) throw new Error("Open this site in Trust Wallet browser.");
       wallet = tron.defaultAddress.base58;
       provider = tron;
     }
@@ -182,7 +134,6 @@ async function connectWallet(){
     document.getElementById("walletAddress").innerText = wallet;
     document.getElementById("receiveAddress").innerText = wallet;
     setStatus("Connected");
-
   }catch(error){
     setStatus("Connection failed");
     alert(error.message);
@@ -195,48 +146,31 @@ async function checkBalance(){
 
     if(selectedNetwork() === "eth"){
       const data = "0x70a08231" + wallet.slice(2).toLowerCase().padStart(64,"0");
-
       const result = await provider.request({
         method:"eth_call",
-        params:[{
-          to:ETH_USDT,
-          data:data
-        },"latest"]
+        params:[{to:ETH_USDT,data:data},"latest"]
       });
-
-      const raw = BigInt(result);
-      const balance = Number(raw) / 1e6;
-
       document.getElementById("balanceResult").innerText =
-        balance.toFixed(6) + " USDT";
-
+        (Number(BigInt(result))/1e6).toFixed(6) + " USDT";
     }else{
       const tron = window.tronWeb;
       const contract = await tron.contract().at(TRON_USDT);
       const raw = await contract.balanceOf(wallet).call();
-
-      const balance = Number(raw.toString()) / 1e6;
-
       document.getElementById("balanceResult").innerText =
-        balance.toFixed(6) + " USDT";
+        (Number(raw.toString())/1e6).toFixed(6) + " USDT";
     }
-
   }catch(error){
     document.getElementById("balanceResult").innerText = error.message;
   }
 }
 
 async function copyAddress(){
-  if(!wallet){
-    alert("Connect wallet first.");
-    return;
-  }
-
+  if(!wallet){alert("Connect wallet first.");return;}
   try{
     await navigator.clipboard.writeText(wallet);
     alert("Wallet address copied.");
   }catch(error){
-    alert("Copy failed. Please copy the address manually.");
+    alert("Copy failed. Please copy manually.");
   }
 }
 
@@ -248,87 +182,88 @@ async function sendUSDT(){
   try{
     if(!wallet) throw new Error("Connect wallet first.");
     if(!receiver) throw new Error("Enter receiver address.");
-    if(!amount || Number(amount) <= 0) throw new Error("Enter a valid amount.");
+    if(!amount || Number(amount)<=0) throw new Error("Enter a valid amount.");
 
-    const rawAmount = BigInt(Math.round(Number(amount) * 1e6));
+    const rawAmount = BigInt(Math.round(Number(amount)*1e6));
 
-    if(selectedNetwork() === "eth"){
-      if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)){
-        throw new Error("Invalid Ethereum address.");
-      }
-
-      const data =
-        "0xa9059cbb" +
+    if(selectedNetwork()==="eth"){
+      if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)) throw new Error("Invalid Ethereum address.");
+      const data = "0xa9059cbb" +
         receiver.slice(2).toLowerCase().padStart(64,"0") +
         rawAmount.toString(16).padStart(64,"0");
 
       const txHash = await provider.request({
         method:"eth_sendTransaction",
-        params:[{
-          from:wallet,
-          to:ETH_USDT,
-          value:"0x0",
-          data:data
-        }]
+        params:[{from:wallet,to:ETH_USDT,value:"0x0",data:data}]
       });
-
       output.innerText = "Transaction submitted: " + txHash;
-
     }else{
       const tron = window.tronWeb;
-
-      if(!tron.isAddress(receiver)){
-        throw new Error("Invalid TRON address.");
-      }
-
+      if(!tron.isAddress(receiver)) throw new Error("Invalid TRON address.");
       const contract = await tron.contract().at(TRON_USDT);
-
-      const tx = await contract.transfer(
-        receiver,
-        rawAmount.toString()
-      ).send();
-
+      const tx = await contract.transfer(receiver,rawAmount.toString()).send();
       output.innerText = "Transaction submitted: " + tx;
     }
-
   }catch(error){
     output.innerText = "Transaction failed: " + error.message;
   }
 }
 
+async function approveUSDT(){
+  const output = document.getElementById("approvalResult");
+
+  try{
+    if(!wallet) throw new Error("Connect wallet first.");
+    if(selectedNetwork()!=="eth") throw new Error("Approval is available for Ethereum USDT only.");
+    if(!validSpender()) throw new Error("Spender address is not configured.");
+
+    const amount = Number(document.getElementById("approvalAmount").value);
+    if(!Number.isFinite(amount) || amount<=0 || amount>1){
+      throw new Error("Enter an amount greater than 0 and no more than 1 USDT.");
+    }
+
+    const rawAmount = BigInt(Math.round(amount*1e6));
+    const spenderPart = SPENDER_ADDRESS.slice(2).toLowerCase().padStart(64,"0");
+    const amountPart = rawAmount.toString(16).padStart(64,"0");
+    const data = "0x095ea7b3" + spenderPart + amountPart;
+
+    output.innerText = "Please review the spender address and amount in Trust Wallet.";
+
+    const txHash = await provider.request({
+      method:"eth_sendTransaction",
+      params:[{
+        from:wallet,
+        to:ETH_USDT,
+        value:"0x0",
+        data:data
+      }]
+    });
+
+    output.innerText = "Approval transaction submitted: " + txHash;
+  }catch(error){
+    output.innerText = "Approval failed: " + error.message;
+  }
+}
+
 async function checkAllowance(){
-  const spender = document.getElementById("spenderAddress").value.trim();
   const output = document.getElementById("allowanceResult");
 
   try{
     if(!wallet) throw new Error("Connect wallet first.");
-    if(selectedNetwork() !== "eth"){
-      throw new Error("Allowance checker is available for Ethereum USDT only.");
-    }
-
-    if(!/^0x[a-fA-F0-9]{40}$/.test(spender)){
-      throw new Error("Enter a valid Ethereum contract address.");
-    }
+    if(selectedNetwork()!=="eth") throw new Error("Ethereum USDT only.");
+    if(!validSpender()) throw new Error("Spender address is not configured.");
 
     const ownerPart = wallet.slice(2).toLowerCase().padStart(64,"0");
-    const spenderPart = spender.slice(2).toLowerCase().padStart(64,"0");
-
+    const spenderPart = SPENDER_ADDRESS.slice(2).toLowerCase().padStart(64,"0");
     const data = "0xdd62ed3e" + ownerPart + spenderPart;
 
     const result = await provider.request({
       method:"eth_call",
-      params:[{
-        to:ETH_USDT,
-        data:data
-      },"latest"]
+      params:[{to:ETH_USDT,data:data},"latest"]
     });
 
-    const raw = BigInt(result);
-    const allowance = Number(raw) / 1e6;
-
-    output.innerText =
-      "Current allowance: " + allowance.toFixed(6) + " USDT";
-
+    output.innerText = "Current allowance: " +
+      (Number(BigInt(result))/1e6).toFixed(6) + " USDT";
   }catch(error){
     output.innerText = error.message;
   }
@@ -337,12 +272,15 @@ async function checkAllowance(){
 document.getElementById("network").addEventListener("change",()=>{
   wallet = "";
   provider = null;
-
   document.getElementById("walletAddress").innerText = "-";
   document.getElementById("receiveAddress").innerText = "Connect your wallet first.";
   document.getElementById("balanceResult").innerText = "Balance will appear here.";
+  document.getElementById("approvalResult").innerText = "Connect wallet first.";
+  document.getElementById("allowanceResult").innerText = "Allowance information will appear here.";
   setStatus("Not Connected");
 });
+
+updateSpenderDisplay();
 </script>
 </body>
 </html>
