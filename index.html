@@ -3,399 +3,383 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>USDT Wallet Dashboard</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USDT Educational Wallet</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:#fff;font-family:Arial,sans-serif}
-.container{max-width:600px;margin:auto}
-h1{text-align:center;color:#26c6a0}
-.card{background:#1c293b;padding:20px;border-radius:14px;margin:16px 0;border:1px solid #34445a}
-h2{font-size:19px;margin-top:0;color:#26c6a0}
-input,select{width:100%;padding:13px;margin:8px 0;border-radius:8px;border:1px solid #53647a;background:#101827;color:#fff;font-size:15px}
-button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;background:#20b995;color:#061b18;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#34445a;color:white}
-.result{background:#101827;padding:12px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
-.small{font-size:12px;color:#aab8c8;line-height:1.5}
-.address{overflow-wrap:anywhere}
+body{margin:0;padding:16px;background:#10151f;color:white;font-family:Arial}
+.wrap{max-width:520px;margin:auto}
+.card{background:#1b2533;padding:17px;border-radius:13px;margin:14px 0;border:1px solid #344255}
+h2{color:#42d6a4}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:15px}
+input{background:#101a27;color:white;border:1px solid #526176}
+button{background:#16a982;color:white;border:0;font-weight:bold}
+button:disabled{background:#586273}
+.small{font-size:13px;color:#afbdce;word-break:break-all}
+.status{color:#42d6a4}
+.warning{color:#ffca70}
+.hidden{display:none}
+.request{border:1px solid #526176;padding:12px;border-radius:9px;margin:10px 0}
 </style>
 </head>
-
 <body>
-<div class="container">
-<h1>USDT Wallet Dashboard</h1>
+<div class="wrap">
+<h2>USDT Wallet Experiment</h2>
 
-<div class="card">
-<h2>Firebase Login / Sync</h2>
-<p class="small">Dono mobile par ek hi Google account se login karein.</p>
-<button onclick="firebaseLogin()">Login with Google</button>
-<div class="result">
-Firebase: <span id="firebaseStatus">Not logged in</span><br>
-Google Account: <span id="googleAccount">-</span><br>
-Sync: <span id="syncStatus">Waiting</span>
-</div>
+<div class="card" id="pairBox">
+<h3>Private Device Pairing</h3>
+<p class="small">Mobile 1 par key generate karo. Wahi key Tablet 2 par enter karo.</p>
+<button id="createKey">Generate Pairing Key (Mobile 1)</button>
+<input id="pairInput" placeholder="Enter pairing key">
+<button id="joinKey">Connect with Pairing Key</button>
+<p id="pairStatus" class="warning"></p>
 </div>
 
+<div id="walletView" class="hidden">
 <div class="card">
-<h2>Live Dashboard – Mobile 2</h2>
-<div class="result">
-Wallet: <span id="remoteWallet">Waiting for data</span><br>
-Network: <span id="remoteNetwork">-</span><br>
-USDT Balance: <span id="remoteBalance">-</span><br>
-Allowance: <span id="remoteAllowance">Not checked</span><br>
-Wallet Status: <span id="remoteWalletStatus">-</span><br>
-Last Update: <span id="remoteUpdated">-</span>
-</div>
+<h3>Mobile 1 – Trust Wallet</h3>
+<button id="connectWallet">Connect Trust Wallet</button>
+<p id="walletAddress" class="small">Not connected</p>
+<p id="walletStatus" class="status">Disconnected</p>
 </div>
 
 <div class="card">
-<h2>Wallet Connection – Mobile 1</h2>
-<select id="network">
-<option value="eth">Ethereum Mainnet (ERC20)</option>
-<option value="tron">TRON Mainnet (TRC20)</option>
-</select>
-<button onclick="connectWallet()">Connect Trust Wallet</button>
-<div class="result">
-Status: <span id="status">Not Connected</span><br>
-Wallet: <span id="walletAddress">-</span>
-</div>
+<h3>USDT Balance</h3>
+<p id="walletBalance">-- USDT</p>
+<button id="refreshBalance">Refresh Balance</button>
 </div>
 
 <div class="card">
-<h2>USDT Balance</h2>
-<button onclick="checkBalance()">Check USDT Balance</button>
-<div class="result" id="balanceResult">Balance will appear here.</div>
+<h3>USDT Approval</h3>
+<p class="small">Spender Contract Address</p>
+<p class="warning">Not deployed / Not configured</p>
+<button disabled>Approve USDT</button>
+<p class="small">Approval is disabled until a verified spender contract is configured.</p>
 </div>
 
 <div class="card">
-<h2>Receive USDT</h2>
-<p class="small">Share your connected wallet address to receive USDT.</p>
-<div class="result address" id="receiveAddress">Connect wallet first.</div>
-<button class="secondary" onclick="copyAddress()">Copy Receive Address</button>
+<h3>Incoming Send Request</h3>
+<div id="incoming">No pending request.</div>
+</div>
+</div>
+
+<div id="dashboardView" class="hidden">
+<div class="card">
+<h3>Tablet 2 – Live Dashboard</h3>
+<p class="status">Firebase connected</p>
 </div>
 
 <div class="card">
-<h2>Send USDT</h2>
-<input id="receiver" placeholder="Receiver wallet address">
-<input id="amount" type="number" placeholder="USDT Amount" min="0" step="any">
-<p class="small">Check receiver address and network carefully. Confirm the transaction in Trust Wallet.</p>
-<button onclick="sendUSDT()">Send USDT</button>
-<div class="result" id="sendResult">Transaction status will appear here.</div>
+<h3>Wallet Address & Status</h3>
+<p id="dashAddress" class="small">Waiting for Mobile 1</p>
+<p id="dashStatus" class="status">Not connected</p>
 </div>
 
 <div class="card">
-<h2>USDT Approval</h2>
-<p class="small">Spender address will be configured after its deployment is verified. Approval is not enabled yet.</p>
-<div class="result">
-Spender Address: <span id="spenderDisplay">Not configured yet</span>
-</div>
-<input id="approvalAmount" type="number" value="1" min="0.000001" max="1" step="0.000001">
-<button disabled>Approve USDT – Not configured</button>
-<div class="result">Approval is currently disabled.</div>
+<h3>USDT Balance</h3>
+<h2 id="dashBalance">-- USDT</h2>
 </div>
 
 <div class="card">
-<h2>USDT Approval Checker</h2>
-<p class="small">Checks allowance for the configured spender address. It does not grant approval or transfer tokens.</p>
-<input id="spenderAddress" placeholder="Spender address – configure later">
-<button onclick="checkAllowance()">Check USDT Allowance</button>
-<div class="result" id="allowanceResult">Allowance information will appear here.</div>
+<h3>Receive USDT</h3>
+<p class="small">Mobile 1 sender wallet address:</p>
+<p id="receiveAddress" class="small">Waiting for wallet</p>
+<button id="copyAddress">Copy Wallet Address</button>
 </div>
 
+<div class="card">
+<h3>Send USDT Request</h3>
+<input id="receiver" placeholder="Receiver Ethereum Address">
+<input id="amount" type="number" min="0.000001" step="0.000001" placeholder="USDT Amount">
+<button id="sendRequest">Send Request</button>
+<p id="sendStatus" class="small"></p>
 </div>
 
-<!-- Firebase SDK -->
+<div class="card">
+<h3>Approval Status</h3>
+<p class="warning">Spender contract not deployed. Approval unavailable.</p>
+</div>
+
+<div class="card">
+<h3>Request History</h3>
+<div id="history">No requests yet.</div>
+</div>
+</div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
-// Your Firebase project configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyDmlUqELVTc_-p0rWV5pVQdyHIDGvc98vs",
-  authDomain: "usdt-wallet-experiment-541f2.firebaseapp.com",
-  databaseURL: "https://usdt-wallet-experiment-541f2-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "usdt-wallet-experiment-541f2",
-  storageBucket: "usdt-wallet-experiment-541f2.firebasestorage.app",
-  messagingSenderId: "838911414593",
-  appId: "1:838911414593:web:60d17251c8139de77551c0",
-  measurementId: "G-1PFJBH8YXT"
+const firebaseConfig={
+ apiKey:"AIzaSyDmlUqELVTc_-p0rWV5pVQdyHIDGvc98vs",
+ authDomain:"usdt-wallet-experiment-541f2.firebaseapp.com",
+ databaseURL:"https://usdt-wallet-experiment-541f2-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"usdt-wallet-experiment-541f2",
+ storageBucket:"usdt-wallet-experiment-541f2.firebasestorage.app",
+ messagingSenderId:"838911414593",
+ appId:"1:838911414593:web:60d17251c8139de77551c0",
+ measurementId:"G-1PFJBH8YXT"
 };
 
 firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
 
-const auth = firebase.auth();
-const db = firebase.database();
+const $=id=>document.getElementById(id);
+const view=new URLSearchParams(location.search).get("view");
+const isWallet=view==="wallet";
 
-const ETH_USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
-const TRON_USDT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+const USDT="0xdAC17F958D2ee523a2206206994597C13D831ec7";
+const ETH_CHAIN="0x1";
 
-let wallet = "";
-let provider = null;
-let currentUser = null;
-let remoteListener = null;
-let currentBalance = null;
-let currentAllowance = null;
+let roomRef=null;
+let walletProvider=null;
+let walletAddress=null;
+let currentRoom=null;
+let requestListener=null;
 
-function selectedNetwork(){
-  return document.getElementById("network").value;
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+
+function bytesToHex(bytes){
+ return Array.from(bytes).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
 
-function setStatus(message){
-  document.getElementById("status").innerText = message;
+async function roomFromKey(key){
+ const data=new TextEncoder().encode(key.trim());
+ const hash=await crypto.subtle.digest("SHA-256",data);
+ return bytesToHex(new Uint8Array(hash));
 }
 
-function showSync(message){
-  document.getElementById("syncStatus").innerText = message;
+function makeKey(){
+ const bytes=crypto.getRandomValues(new Uint8Array(32));
+ return bytesToHex(bytes);
 }
 
-// Google login on both devices
-async function firebaseLogin(){
-  try{
-    const googleProvider = new firebase.auth.GoogleAuthProvider();
-    await auth.signInWithPopup(googleProvider);
-  }catch(error){
-    if(error.code === "auth/popup-blocked" ||
-       error.code === "auth/operation-not-supported-in-this-environment"){
-      await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-      return;
-    }
-    alert("Firebase login failed: " + error.message);
-  }
-}
+async function activateRoom(key){
+ try{
+  if(!key || key.length!==64)throw Error("Pairing key must be 64 characters.");
+  if(!auth.currentUser)await auth.signInAnonymously();
 
-// Save wallet information to the same Google user's database path
-async function syncToFirebase(extraData = {}){
-  if(!currentUser){
-    showSync("Please login with Google first");
-    return;
-  }
+  const room=await roomFromKey(key);
+  currentRoom=room;
+  roomRef=db.ref("rooms/"+room);
 
-  try{
-    const data = {
-      walletAddress: wallet || "",
-      network: selectedNetwork(),
-      walletStatus: wallet ? "Connected" : "Not Connected",
-      updatedAt: Date.now(),
-      ...extraData
-    };
+  localStorage.setItem("walletExperimentPairKey",key);
 
-    await db.ref("wallets/" + currentUser.uid).update(data);
-    showSync("Synced successfully");
-  }catch(error){
-    showSync("Sync error: " + error.message);
-  }
-}
-
-// Listen for live updates from the same account
-function startLiveDashboard(user){
-  if(remoteListener){
-    remoteListener.off();
-  }
-
-  const ref = db.ref("wallets/" + user.uid);
-  remoteListener = ref;
-
-  ref.on("value", snapshot => {
-    const data = snapshot.val();
-
-    if(!data){
-      document.getElementById("remoteWallet").innerText = "Waiting for Mobile 1";
-      return;
-    }
-
-    document.getElementById("remoteWallet").innerText =
-      data.walletAddress || "-";
-    document.getElementById("remoteNetwork").innerText =
-      data.network || "-";
-    document.getElementById("remoteBalance").innerText =
-      data.balance || "-";
-    document.getElementById("remoteAllowance").innerText =
-      data.allowance || "Not checked";
-    document.getElementById("remoteWalletStatus").innerText =
-      data.walletStatus || "-";
-    document.getElementById("remoteUpdated").innerText =
-      data.updatedAt ? new Date(data.updatedAt).toLocaleString() : "-";
-  }, error => {
-    showSync("Read error: " + error.message);
-  });
-}
-
-auth.getRedirectResult().catch(error => {
-  console.error("Google redirect login:", error);
-});
-
-auth.onAuthStateChanged(user => {
-  currentUser = user;
-
-  if(user){
-    document.getElementById("firebaseStatus").innerText = "Logged in";
-    document.getElementById("googleAccount").innerText = user.email || "Google account";
-    showSync("Connected to Firebase");
-    startLiveDashboard(user);
-    syncToFirebase();
+  hide("pairBox");
+  if(isWallet){
+   show("walletView");
+   hide("dashboardView");
+   listenRequests();
   }else{
-    document.getElementById("firebaseStatus").innerText = "Not logged in";
-    document.getElementById("googleAccount").innerText = "-";
-    showSync("Login required");
-    if(remoteListener){
-      remoteListener.off();
-      remoteListener = null;
-    }
+   show("dashboardView");
+   hide("walletView");
+   listenDashboard();
   }
+  $("pairStatus").innerText="";
+ }catch(e){
+  $("pairStatus").innerText=e.message;
+ }
+}
+
+$("createKey").onclick=()=>{
+ if(!isWallet){
+  $("pairStatus").innerText="Generate the key on Mobile 1.";
+  return;
+ }
+ const key=makeKey();
+ $("pairInput").value=key;
+ $("pairStatus").innerText="Copy this key and enter it on Tablet 2. Keep it private.";
+};
+
+$("joinKey").onclick=()=>activateRoom($("pairInput").value);
+
+auth.signInAnonymously().catch(e=>{
+ $("pairStatus").innerText="Firebase authentication error: "+e.message;
 });
 
-async function connectWallet(){
-  try{
-    const network = selectedNetwork();
-
-    if(network === "eth"){
-      provider = window.trustwallet?.ethereum || window.ethereum;
-      if(!provider) throw new Error("Open this site in Trust Wallet browser.");
-
-      const accounts = await provider.request({method:"eth_requestAccounts"});
-      wallet = accounts[0];
-
-      const chain = await provider.request({method:"eth_chainId"});
-      if(chain !== "0x1") throw new Error("Please switch Trust Wallet to Ethereum Mainnet.");
-    }else{
-      const tron = window.tronWeb;
-      if(!tron || !tron.ready) throw new Error("Open this site in Trust Wallet browser.");
-      wallet = tron.defaultAddress.base58;
-      provider = tron;
-    }
-
-    document.getElementById("walletAddress").innerText = wallet;
-    document.getElementById("receiveAddress").innerText = wallet;
-    setStatus("Connected");
-
-    await syncToFirebase();
-  }catch(error){
-    setStatus("Connection failed");
-    alert(error.message);
-  }
-}
-
-async function checkBalance(){
-  try{
-    if(!wallet) throw new Error("Connect wallet first.");
-
-    if(selectedNetwork() === "eth"){
-      const data = "0x70a08231" + wallet.slice(2).toLowerCase().padStart(64,"0");
-      const result = await provider.request({
-        method:"eth_call",
-        params:[{to:ETH_USDT,data:data},"latest"]
-      });
-
-      currentBalance = (Number(BigInt(result))/1e6).toFixed(6) + " USDT";
-    }else{
-      const tron = window.tronWeb;
-      const contract = await tron.contract().at(TRON_USDT);
-      const raw = await contract.balanceOf(wallet).call();
-      currentBalance = (Number(raw.toString())/1e6).toFixed(6) + " USDT";
-    }
-
-    document.getElementById("balanceResult").innerText = currentBalance;
-    await syncToFirebase({balance:currentBalance});
-  }catch(error){
-    document.getElementById("balanceResult").innerText = error.message;
-  }
-}
-
-async function copyAddress(){
-  if(!wallet){alert("Connect wallet first.");return;}
-  try{
-    await navigator.clipboard.writeText(wallet);
-    alert("Wallet address copied.");
-  }catch(error){
-    alert("Copy failed. Please copy manually.");
-  }
-}
-
-async function sendUSDT(){
-  const receiver = document.getElementById("receiver").value.trim();
-  const amount = document.getElementById("amount").value.trim();
-  const output = document.getElementById("sendResult");
-
-  try{
-    if(!wallet) throw new Error("Connect wallet first.");
-    if(!receiver) throw new Error("Enter receiver address.");
-    if(!amount || Number(amount)<=0) throw new Error("Enter a valid amount.");
-
-    const rawAmount = BigInt(Math.round(Number(amount)*1e6));
-
-    if(selectedNetwork()==="eth"){
-      if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)) throw new Error("Invalid Ethereum address.");
-      const data = "0xa9059cbb" +
-        receiver.slice(2).toLowerCase().padStart(64,"0") +
-        rawAmount.toString(16).padStart(64,"0");
-
-      const txHash = await provider.request({
-        method:"eth_sendTransaction",
-        params:[{from:wallet,to:ETH_USDT,value:"0x0",data:data}]
-      });
-      output.innerText = "Transaction submitted: " + txHash;
-    }else{
-      const tron = window.tronWeb;
-      if(!tron.isAddress(receiver)) throw new Error("Invalid TRON address.");
-      const contract = await tron.contract().at(TRON_USDT);
-      const tx = await contract.transfer(receiver,rawAmount.toString()).send();
-      output.innerText = "Transaction submitted: " + tx;
-    }
-
-    await syncToFirebase({lastTransaction:output.innerText});
-  }catch(error){
-    output.innerText = "Transaction failed: " + error.message;
-  }
-}
-
-async function checkAllowance(){
-  const spender = document.getElementById("spenderAddress").value.trim();
-  const output = document.getElementById("allowanceResult");
-
-  try{
-    if(!wallet) throw new Error("Connect wallet first.");
-    if(selectedNetwork()!=="eth") throw new Error("Ethereum USDT only.");
-    if(!/^0x[a-fA-F0-9]{40}$/.test(spender)) throw new Error("Enter a valid Ethereum address.");
-
-    const ownerPart = wallet.slice(2).toLowerCase().padStart(64,"0");
-    const spenderPart = spender.slice(2).toLowerCase().padStart(64,"0");
-    const data = "0xdd62ed3e" + ownerPart + spenderPart;
-
-    const result = await provider.request({
-      method:"eth_call",
-      params:[{to:ETH_USDT,data:data},"latest"]
-    });
-
-    currentAllowance = (Number(BigInt(result))/1e6).toFixed(6) + " USDT";
-    output.innerText = "Current allowance: " + currentAllowance;
-
-    await syncToFirebase({allowance:currentAllowance});
-  }catch(error){
-    output.innerText = error.message;
-  }
-}
-
-document.getElementById("network").addEventListener("change",async()=>{
-  wallet = "";
-  provider = null;
-  currentBalance = null;
-  currentAllowance = null;
-
-  document.getElementById("walletAddress").innerText = "-";
-  document.getElementById("receiveAddress").innerText = "Connect wallet first.";
-  document.getElementById("balanceResult").innerText = "Balance will appear here.";
-  setStatus("Not Connected");
-
-  if(currentUser){
-    await syncToFirebase({
-      balance:"-",
-      allowance:"Not checked"
-    });
-  }
+auth.onAuthStateChanged(user=>{
+ if(user){
+  const saved=localStorage.getItem("walletExperimentPairKey");
+  if(saved)activateRoom(saved);
+ }
 });
+
+// Mobile 1: Connect Trust Wallet
+$("connectWallet").onclick=async()=>{
+ try{
+  walletProvider=window.trustwallet?.ethereum||window.ethereum;
+  if(!walletProvider)throw Error("Open this page inside Trust Wallet browser.");
+
+  const accounts=await walletProvider.request({method:"eth_requestAccounts"});
+  if(!accounts.length)throw Error("Wallet account not found.");
+
+  const chain=await walletProvider.request({method:"eth_chainId"});
+  if(chain!==ETH_CHAIN)throw Error("Select Ethereum Mainnet in Trust Wallet.");
+
+  walletAddress=accounts[0];
+  $("walletAddress").innerText=walletAddress;
+  $("walletStatus").innerText="Connected";
+
+  await roomRef.child("wallet").update({
+   address:walletAddress,
+   connected:true,
+   updatedAt:Date.now()
+  });
+
+  await refreshBalance();
+ }catch(e){$("walletStatus").innerText=e.message}
+};
+
+// USDT balance
+async function refreshBalance(){
+ if(!walletAddress||!walletProvider)return;
+ try{
+  const data="0x70a08231"+walletAddress.slice(2).toLowerCase().padStart(64,"0");
+  const result=await walletProvider.request({
+   method:"eth_call",
+   params:[{to:USDT,data},"latest"]
+  });
+  const balance=Number(BigInt(result))/1e6;
+  $("walletBalance").innerText=balance.toFixed(6)+" USDT";
+  await roomRef.child("wallet").update({balance:balance});
+ }catch(e){$("walletBalance").innerText="Balance unavailable"}
+}
+$("refreshBalance").onclick=refreshBalance;
+
+// Tablet: Live dashboard
+function listenDashboard(){
+ roomRef.child("wallet").on("value",snap=>{
+  const w=snap.val()||{};
+  $("dashAddress").innerText=w.address||"Waiting for Mobile 1";
+  $("receiveAddress").innerText=w.address||"Waiting for wallet";
+  $("dashStatus").innerText=w.connected?"Wallet connected":"Not connected";
+  $("dashBalance").innerText=w.balance!==undefined?
+   Number(w.balance).toFixed(6)+" USDT":"-- USDT";
+ });
+
+ roomRef.child("requests").on("value",snap=>{
+  const data=snap.val()||{};
+  $("history").innerHTML="";
+  const entries=Object.entries(data).reverse();
+  if(!entries.length){$("history").innerText="No requests yet.";return}
+  entries.forEach(([id,r])=>{
+   const box=document.createElement("div");
+   box.className="request";
+   const p=document.createElement("p");
+   p.textContent="Status: "+r.status;
+   const a=document.createElement("p");
+   a.textContent="Receiver: "+r.receiver;
+   const b=document.createElement("p");
+   b.textContent="Amount: "+r.amount+" USDT";
+   const h=document.createElement("p");
+   h.textContent="Transaction: "+(r.txHash||"Not submitted");
+   box.append(p,a,b,h);
+   $("history").appendChild(box);
+  });
+ });
+}
+
+// Tablet: Create send request
+$("sendRequest").onclick=async()=>{
+ try{
+  const to=$("receiver").value.trim();
+  const amount=Number($("amount").value);
+  if(!/^0x[a-fA-F0-9]{40}$/.test(to))throw Error("Invalid receiver address.");
+  if(!Number.isFinite(amount)||amount<=0||amount>1000000)throw Error("Invalid amount.");
+
+  const ref=roomRef.child("requests").push();
+  await ref.set({
+   receiver:to,
+   amount:amount,
+   status:"pending",
+   createdAt:Date.now()
+  });
+
+  $("sendStatus").innerText="Request sent to Mobile 1.";
+  $("receiver").value="";
+  $("amount").value="";
+ }catch(e){$("sendStatus").innerText=e.message}
+};
+
+// Mobile 1: Incoming requests
+function listenRequests(){
+ roomRef.child("requests").on("value",snap=>{
+  const data=snap.val()||{};
+  $("incoming").innerHTML="";
+  const entries=Object.entries(data).reverse().filter(([id,r])=>r.status==="pending");
+
+  if(!entries.length){$("incoming").innerText="No pending request.";return}
+
+  entries.forEach(([id,r])=>{
+   const box=document.createElement("div");
+   box.className="request";
+   const title=document.createElement("b");
+   title.textContent="Send Request";
+   const address=document.createElement("p");
+   address.className="small";
+   address.textContent="Receiver: "+r.receiver;
+   const amount=document.createElement("p");
+   amount.textContent="Amount: "+r.amount+" USDT";
+   const send=document.createElement("button");
+   send.textContent="Review & Send in Trust Wallet";
+   send.onclick=()=>sendFromWallet(id,r);
+   const reject=document.createElement("button");
+   reject.textContent="Reject Request";
+   reject.onclick=()=>roomRef.child("requests/"+id).update({status:"rejected"});
+   box.append(title,address,amount,send,reject);
+   $("incoming").appendChild(box);
+  });
+ });
+}
+
+// User manually reviews and initiates transfer from Mobile 1
+async function sendFromWallet(id,r){
+ try{
+  if(!walletProvider||!walletAddress)throw Error("Connect Trust Wallet first.");
+  if(!/^0x[a-fA-F0-9]{40}$/.test(r.receiver))throw Error("Invalid receiver.");
+  if(!Number.isFinite(Number(r.amount))||Number(r.amount)<=0)throw Error("Invalid amount.");
+
+  const chain=await walletProvider.request({method:"eth_chainId"});
+  if(chain!==ETH_CHAIN)throw Error("Select Ethereum Mainnet.");
+
+  const amount=BigInt(Math.round(Number(r.amount)*1e6));
+  if(amount<=0n)throw Error("Amount too small.");
+
+  const ok=confirm("Send "+r.amount+" USDT to:\n"+r.receiver+
+   "\n\nCheck these details. Trust Wallet will ask you to confirm.");
+  if(!ok)return;
+
+  const data="0xa9059cbb"+
+   r.receiver.slice(2).toLowerCase().padStart(64,"0")+
+   amount.toString(16).padStart(64,"0");
+
+  const hash=await walletProvider.request({
+   method:"eth_sendTransaction",
+   params:[{from:walletAddress,to:USDT,value:"0x0",data:data}]
+  });
+
+  await roomRef.child("requests/"+id).update({
+   status:"submitted",
+   txHash:hash,
+   submittedAt:Date.now()
+  });
+
+  alert("Transaction submitted. Hash:\n"+hash);
+ }catch(e){alert("Transaction not submitted: "+e.message)}
+}
+
+$("copyAddress").onclick=async()=>{
+ const address=$("receiveAddress").innerText;
+ if(!address.startsWith("0x")){alert("Wallet address not available.");return}
+ try{
+  await navigator.clipboard.writeText(address);
+  alert("Address copied.");
+ }catch(e){alert("Copy not available in this browser.")}
+};
 </script>
 </body>
 </html>
