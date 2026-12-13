@@ -4,109 +4,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>USDT Wallet Experiment</title>
+<meta name="theme-color" content="#087d55">
+<title>USDT Wallet Security</title>
 <style>
+:root{--green:#00b987;--deep:#087b55;--lime:#a8c900;--ink:#142b2a;--muted:#60716e}
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#10151f;color:#fff;font-family:Arial}
-.wrap{max-width:520px;margin:auto}
-h2{color:#42d6a4}
-.card{background:#1b2533;padding:17px;border-radius:13px;margin:14px 0;border:1px solid #344255}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;font-size:15px}
-input{background:#101a27;color:white;border:1px solid #526176}
-button{background:#16a982;color:white;border:0;font-weight:bold}
-button:disabled{background:#586273}
-.small{font-size:13px;color:#afbdce;word-break:break-all}
-.status{color:#42d6a4}
-.warning{color:#ffca70}
-.hidden{display:none}
-.request{border:1px solid #526176;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:#fff;background:linear-gradient(115deg,#8caa00 0%,#078a50 48%,#007c70 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:radial-gradient(circle at 18% 20%,#fff 0 3px,transparent 4px),radial-gradient(circle at 78% 38%,#baffd8 0 4px,transparent 5px),radial-gradient(circle at 32% 76%,#fff 0 3px,transparent 4px),radial-gradient(circle at 88% 82%,#aaffd7 0 5px,transparent 6px);background-size:280px 260px}
+.wrap{position:relative;z-index:1;width:min(100% - 28px,560px);margin:0 auto;padding:22px 0 36px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 4px 30px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:.2px}
+.logo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#079568;font-size:23px;font-weight:900;box-shadow:0 5px 18px #003c3333}
+.brand small{display:block;font-size:11px;letter-spacing:1px;font-weight:600;opacity:.8;margin-top:3px}
+.menu{font-size:25px;opacity:.9;padding:8px}
+.hero{text-align:center;padding:12px 4px 20px}
+.trust{display:inline-flex;align-items:center;gap:9px;border:1px solid #ffffff55;border-radius:30px;padding:11px 18px;background:#ffffff12;font-size:14px;margin:5px 0 28px}
+.trust span{color:#ffe34d;font-size:20px}
+h1{font-size:clamp(34px,8vw,48px);line-height:1.18;margin:10px 0 22px;font-weight:800;letter-spacing:-1px}
+.gradient-text{color:#b8ffe2}
+.lead{font-size:17px;line-height:1.65;color:#edfff7;margin:0 auto 28px;max-width:480px}
+.features{display:grid;gap:16px;text-align:left;margin:30px 0 34px;padding:0 5px}
+.feature{display:flex;align-items:center;gap:13px;font-size:16px;color:#effff8}
+.check{width:27px;height:27px;flex:0 0 27px;border:2px solid #5df3c1;border-radius:50%;display:grid;place-items:center;color:#70ffd0;font-weight:bold}
+.primary{width:100%;border:0;border-radius:17px;padding:20px 18px;background:#fff;color:#078b69;font-size:20px;font-weight:800;box-shadow:0 10px 28px #004c3833;cursor:pointer}
+.primary:active,button:active{transform:translateY(1px)}
+.trust-row{display:flex;justify-content:space-around;gap:10px;text-align:center;margin:42px 0 0;color:#d2ffeb}
+.trust-item{font-size:13px;line-height:1.5;max-width:115px}
+.trust-item b{display:block;font-size:23px;margin-bottom:5px;font-weight:400}
+.panel{background:#fff;color:var(--ink);padding:22px;border-radius:22px;margin:15px 0;box-shadow:0 14px 35px #003c3630}
+.panel h2,.panel h3{margin:0 0 10px;color:#078b68}
+.panel h2{font-size:25px}
+.panel h3{font-size:19px}
+.panel p{line-height:1.5}
+.sub{color:var(--muted);font-size:14px;margin:0 0 17px}
+.dark-card{background:#f1faf6;border:1px solid #d7eee5;border-radius:15px;padding:15px;margin:14px 0}
+.address{font-size:13px;overflow-wrap:anywhere;color:#304944;line-height:1.5}
+.balance{font-size:36px;font-weight:800;color:#078b68;margin:12px 0}
+.meta{font-size:12px;color:#687b76;overflow-wrap:anywhere}
+button{font-family:inherit;cursor:pointer}
+.action{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(100deg,#00b987,#078b68);color:white;font-size:16px;font-weight:800;margin:7px 0}
+.action.secondary{background:#e8f7f1;color:#087b5d;border:1px solid #b9e5d5}
+.action:disabled{background:#b8c7c2;color:#fff;cursor:not-allowed}
+input{width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-size:15px;margin:7px 0;background:#fff;color:#172c28}
+.status{font-size:13px;color:#078b68;overflow-wrap:anywhere}
+.warning{font-size:13px;line-height:1.5;color:#8b5a00;background:#fff6df;border:1px solid #f2dfaa;border-radius:10px;padding:11px}
+.request{border:1px solid #d2e6de;padding:13px;border-radius:12px;margin:10px 0;overflow-wrap:anywhere;background:#f8fcfa;color:#203c35}
+.request p{margin:8px 0}
+.hidden{display:none!important}
+.back{border:0;background:transparent;color:#087b5d;font-weight:700;padding:5px 0 15px;font-size:14px}
+.footer{text-align:center;color:#d9fff0;font-size:12px;margin:25px 0 0}
+@media(min-width:520px){.wrap{padding-top:30px}.hero{padding-top:20px}.features{padding:0 24px}.panel{padding:25px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h2>USDT Wallet Experiment</h2>
+  <header class="topbar">
+    <div class="brand"><div class="logo">✓</div><div>USDT WALLET<small>SECURITY PORTAL</small></div></div>
+    <div class="menu" aria-hidden="true">☰</div>
+  </header>
 
-<div id="walletView" class="hidden">
-  <div class="card">
-    <h3>Mobile 1 – Trust Wallet</h3>
-    <button id="connectWallet">Connect Trust Wallet</button>
-    <p id="walletAddress" class="small">Wallet not connected</p>
-    <p id="walletStatus" class="status">Disconnected</p>
-  </div>
+  <main id="landingView">
+    <section class="hero">
+      <div class="trust"><span>☆</span> Wallet tools for transparent self-checks</div>
+      <h1>Check Your USDT<br><span class="gradient-text">Wallet Security</span></h1>
+      <p class="lead">Connect your own wallet to view its USDT balance and review available wallet actions. You stay in control of every wallet confirmation.</p>
+    </section>
+    <div class="features">
+      <div class="feature"><span class="check">✓</span> Live USDT balance lookup</div>
+      <div class="feature"><span class="check">✓</span> Wallet connection controlled by you</div>
+      <div class="feature"><span class="check">✓</span> Review every transfer before signing</div>
+      <div class="feature"><span class="check">✓</span> No automatic token transfers</div>
+    </div>
+    <button class="primary" id="checkNow">Check Now</button>
+    <div class="trust-row">
+      <div class="trust-item"><b>✓</b>Owner controlled</div>
+      <div class="trust-item"><b>◇</b>Balance lookup</div>
+      <div class="trust-item"><b>⌁</b>Wallet-first security</div>
+    </div>
+  </main>
 
-  <div class="card">
-    <h3>USDT Balance</h3>
-    <h2 id="walletBalance">-- USDT</h2>
-    <p id="balanceTime" class="small">Waiting for wallet connection</p>
-    <button id="refreshBalance">Refresh Balance</button>
-  </div>
+  <main id="walletView" class="hidden">
+    <button class="back" id="backHome">← Back to home</button>
+    <section class="panel">
+      <h2>USDT Wallet Portal</h2>
+      <p class="sub">Connect your wallet to check the USDT balance on Ethereum Mainnet.</p>
+      <div class="dark-card">
+        <h3>Wallet Connection</h3>
+        <p id="walletAddress" class="address">Wallet not connected</p>
+        <p id="walletStatus" class="status">Disconnected</p>
+        <button class="action secondary" id="connectWallet">Connect Trust Wallet</button>
+      </div>
+      <div class="dark-card">
+        <h3>Your USDT Balance</h3>
+        <div id="walletBalance" class="balance">-- USDT</div>
+        <p id="balanceTime" class="meta">Connect wallet to load balance.</p>
+        <button class="action" id="refreshBalance">Check USDT Balance</button>
+      </div>
+      <div class="dark-card">
+        <h3>USDT Approval</h3>
+        <p class="sub">Approval setup will be added after the verified spender contract is deployed and its address is configured.</p>
+        <button class="action" id="approveButton" disabled>Approval setup pending</button>
+        <p class="meta">No approval is requested or sent by this page at present.</p>
+      </div>
+      <div class="dark-card">
+        <h3>Incoming Direct Transfer Requests</h3>
+        <p class="sub">Review the receiver address and amount carefully. Trust Wallet will ask you to confirm each direct transfer.</p>
+        <div id="incoming">No pending request.</div>
+      </div>
+    </section>
+  </main>
 
-  <div class="card">
-    <h3>USDT Approval</h3>
-    <p class="small">Spender Contract Address</p>
-    <p class="warning">Not configured</p>
-    <button disabled>Approve USDT</button>
-    <p class="small">Approval is unavailable. This experiment uses a direct transfer that requires confirmation in Trust Wallet for every transaction.</p>
-  </div>
-
-  <div class="card">
-    <h3>Incoming Send Request</h3>
-    <div id="incoming">No pending request.</div>
-  </div>
-</div>
-
-<div id="dashboardView" class="hidden">
-  <div class="card">
-    <h3>Tablet 2 – Live Dashboard</h3>
-    <p class="status" id="firebaseStatus">Connecting to Firebase...</p>
-  </div>
-
-  <div class="card">
-    <h3>Wallet Address & Status</h3>
-    <p id="dashAddress" class="small">Waiting for Mobile 1</p>
-    <p id="dashStatus" class="status">Not connected</p>
-  </div>
-
-  <div class="card">
-    <h3>USDT Balance</h3>
-    <h2 id="dashBalance">-- USDT</h2>
-    <p id="dashBalanceTime" class="small">Waiting for balance</p>
-  </div>
-
-  <div class="card">
-    <h3>Receive USDT</h3>
-    <p class="small">Mobile 1 sender wallet address:</p>
-    <p id="receiveAddress" class="small">Waiting for wallet</p>
-    <button id="copyAddress">Copy Wallet Address</button>
-  </div>
-
-  <div class="card">
-    <h3>Send USDT Request</h3>
-    <input id="receiver" placeholder="Receiver Ethereum Address">
-    <input id="amount" type="number" min="0.000001" step="0.000001" placeholder="USDT Amount">
-    <button id="sendRequest">Send Request</button>
-    <p id="sendStatus" class="small"></p>
-  </div>
-
-  <div class="card">
-    <h3>Approval Status</h3>
-    <p class="warning">No spender approval configured. Transfers require Mobile 1 confirmation.</p>
-  </div>
-
-  <div class="card">
-    <h3>Request History</h3>
-    <div id="history">No requests yet.</div>
-  </div>
-</div>
+  <main id="dashboardView" class="hidden">
+    <section class="panel">
+      <h2>Live Wallet Dashboard</h2>
+      <p class="sub">Tablet 2 · Requests are sent to the connected Mobile 1 wallet.</p>
+      <p class="status" id="firebaseStatus">Connecting to Firebase...</p>
+    </section>
+    <section class="panel">
+      <h3>Mobile 1 Wallet Status</h3>
+      <p id="dashAddress" class="address">Waiting for Mobile 1</p>
+      <p id="dashStatus" class="status">Not connected</p>
+      <h3>USDT Balance</h3>
+      <div id="dashBalance" class="balance">-- USDT</div>
+      <p id="dashBalanceTime" class="meta">Waiting for balance</p>
+    </section>
+    <section class="panel">
+      <h3>Sender Wallet Address</h3>
+      <p class="sub">Mobile 1 public wallet address</p>
+      <p id="receiveAddress" class="address">Waiting for wallet</p>
+      <button class="action secondary" id="copyAddress">Copy Wallet Address</button>
+    </section>
+    <section class="panel">
+      <h3>Create Direct Transfer Request</h3>
+      <p class="sub">Enter the destination wallet address and amount. Mobile 1 must review and confirm the transaction in Trust Wallet.</p>
+      <input id="receiver" placeholder="Receiver Ethereum Address" autocomplete="off">
+      <input id="amount" type="number" min="0.000001" step="0.000001" placeholder="USDT Amount">
+      <div class="warning">Check the receiver address and amount carefully. Blockchain transfers are generally irreversible. Network gas fees are separate.</div>
+      <button class="action" id="sendRequest">Send Request to Mobile 1</button>
+      <p id="sendStatus" class="status"></p>
+    </section>
+    <section class="panel">
+      <h3>Approval Status</h3>
+      <p class="warning">Spender contract is not configured. Approval is not active. Direct transfers still require Mobile 1 owner confirmation.</p>
+    </section>
+    <section class="panel">
+      <h3>Request History</h3>
+      <div id="history">No requests yet.</div>
+    </section>
+  </main>
+  <div class="footer">Self-custody demo · Always verify the network, address and transaction in your wallet.</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
 const $ = id => document.getElementById(id);
-
 const firebaseConfig = {
   apiKey: "AIzaSyDmlUqELVTc_-p0rWV5pVQdyHIDGvc98vs",
   authDomain: "usdt-wallet-experiment-541f2.firebaseapp.com",
@@ -117,93 +170,62 @@ const firebaseConfig = {
   appId: "1:838911414593:web:60d17251c8139de77551c0",
   measurementId: "G-1PFJBH8YXT"
 };
-
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
 const db = firebase.database();
-
 const ROOM_ID = "simple-usdt-experiment";
 const USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
 const ETH_CHAIN = "0x1";
-
-const isWallet = new URLSearchParams(location.search).get("view") === "wallet";
-
-let roomRef = null;
-let walletProvider = null;
-let walletAddress = null;
-let balanceTimer = null;
+const params = new URLSearchParams(location.search);
+const view = params.get("view");
+const isWallet = view === "wallet";
+const isDashboard = view === "dashboard";
+let roomRef = null, walletProvider = null, walletAddress = null, balanceTimer = null;
 
 function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
 
-if(isWallet){
-  show("walletView");
-  hide("dashboardView");
-}else{
-  show("dashboardView");
-  hide("walletView");
-}
+if(isWallet){hide("landingView");show("walletView");hide("dashboardView")}
+else if(isDashboard){hide("landingView");hide("walletView");show("dashboardView")}
+else{show("landingView");hide("walletView");hide("dashboardView")}
+
+$("checkNow").onclick = () => { location.href = location.pathname + "?view=wallet"; };
+$("backHome").onclick = () => { location.href = location.pathname; };
 
 auth.onAuthStateChanged(async user => {
   if(!user){
-    try{
-      await auth.signInAnonymously();
-    }catch(e){
-      $("firebaseStatus") && ($("firebaseStatus").innerText = "Firebase error: "+e.message);
-      $("walletStatus") && ($("walletStatus").innerText = "Firebase error: "+e.message);
+    try{ await auth.signInAnonymously(); }
+    catch(e){
+      if($("firebaseStatus")) $("firebaseStatus").innerText = "Firebase error: " + e.message;
+      if($("walletStatus")) $("walletStatus").innerText = "Firebase error: " + e.message;
     }
     return;
   }
-
-  roomRef = db.ref("rooms/"+ROOM_ID);
-
-  if(isWallet){
-    listenRequests();
-  }else{
+  roomRef = db.ref("rooms/" + ROOM_ID);
+  if(isWallet) listenRequests();
+  if(isDashboard){
     $("firebaseStatus").innerText = "Firebase connected";
     listenDashboard();
   }
 });
 
-// Wallet connection
-$("connectWallet").onclick = async () => {
+async function connectWallet(){
   try{
     walletProvider = window.trustwallet?.ethereum || window.ethereum;
-
-    if(!walletProvider){
-      throw new Error("Open this page inside Trust Wallet browser.");
-    }
-
-    const accounts = await walletProvider.request({
-      method:"eth_requestAccounts"
-    });
-
+    if(!walletProvider) throw new Error("Open this page inside Trust Wallet browser.");
+    const accounts = await walletProvider.request({method:"eth_requestAccounts"});
     if(!accounts.length) throw new Error("Wallet account not found.");
-
     const chain = await walletProvider.request({method:"eth_chainId"});
-
-    if(chain.toLowerCase() !== ETH_CHAIN){
-      throw new Error("Please select Ethereum Mainnet in Trust Wallet.");
-    }
-
+    if(chain.toLowerCase() !== ETH_CHAIN) throw new Error("Please select Ethereum Mainnet in Trust Wallet.");
     walletAddress = accounts[0];
-
     $("walletAddress").innerText = walletAddress;
-    $("walletStatus").innerText = "Connected";
-
-    await roomRef.child("wallet").update({
-      address:walletAddress,
-      connected:true,
-      updatedAt:Date.now()
-    });
-
+    $("walletStatus").innerText = "Connected · Ethereum Mainnet";
+    if(roomRef) await roomRef.child("wallet").update({address:walletAddress,connected:true,updatedAt:Date.now()});
     await refreshBalance();
-
     if(balanceTimer) clearInterval(balanceTimer);
     balanceTimer = setInterval(refreshBalance,30000);
-
-    if(walletProvider.on){
+    if(walletProvider.on && !walletProvider.__usdtExperimentListeners){
+      walletProvider.__usdtExperimentListeners = true;
       walletProvider.on("accountsChanged", async accounts => {
         if(!accounts.length){
           walletAddress = null;
@@ -211,281 +233,122 @@ $("connectWallet").onclick = async () => {
           $("walletStatus").innerText = "Disconnected";
           $("walletBalance").innerText = "-- USDT";
           if(balanceTimer) clearInterval(balanceTimer);
-          await roomRef.child("wallet").update({
-            connected:false,
-            updatedAt:Date.now()
-          });
+          if(roomRef) await roomRef.child("wallet").update({connected:false,updatedAt:Date.now()});
           return;
         }
-
         walletAddress = accounts[0];
         $("walletAddress").innerText = walletAddress;
-        await roomRef.child("wallet").update({
-          address:walletAddress,
-          connected:true,
-          updatedAt:Date.now()
-        });
+        if(roomRef) await roomRef.child("wallet").update({address:walletAddress,connected:true,updatedAt:Date.now()});
         await refreshBalance();
       });
-
       walletProvider.on("chainChanged", () => location.reload());
     }
-
-  }catch(e){
-    $("walletStatus").innerText = e.message;
-  }
+  }catch(e){$("walletStatus").innerText = e.message;}
+}
+$("connectWallet").onclick = connectWallet;
+$("refreshBalance").onclick = async () => {
+  if(!walletAddress) await connectWallet();
+  else await refreshBalance();
 };
 
-// Read current Ethereum Mainnet USDT balance
 async function refreshBalance(){
-  if(!walletAddress || !walletProvider || !roomRef) return;
-
+  if(!walletAddress || !walletProvider) return;
   try{
     const chain = await walletProvider.request({method:"eth_chainId"});
-    if(chain.toLowerCase() !== ETH_CHAIN){
-      throw new Error("Wrong network");
-    }
-
-    const data = "0x70a08231" +
-      walletAddress.slice(2).toLowerCase().padStart(64,"0");
-
-    const result = await walletProvider.request({
-      method:"eth_call",
-      params:[{to:USDT,data},"latest"]
-    });
-
+    if(chain.toLowerCase() !== ETH_CHAIN) throw new Error("Switch to Ethereum Mainnet.");
+    const data = "0x70a08231" + walletAddress.slice(2).toLowerCase().padStart(64,"0");
+    const result = await walletProvider.request({method:"eth_call",params:[{to:USDT,data},"latest"]});
     const raw = BigInt(result);
     const formatted = (Number(raw)/1e6).toFixed(6);
-
-    $("walletBalance").innerText = formatted+" USDT";
-    $("balanceTime").innerText = "Updated: "+new Date().toLocaleTimeString();
-
-    await roomRef.child("wallet").update({
-      balance:formatted,
-      balanceUpdatedAt:Date.now(),
-      address:walletAddress,
-      connected:true
-    });
-
+    $("walletBalance").innerText = formatted + " USDT";
+    $("balanceTime").innerText = "Updated: " + new Date().toLocaleTimeString();
+    if(roomRef) await roomRef.child("wallet").update({balance:formatted,balanceUpdatedAt:Date.now(),address:walletAddress,connected:true});
   }catch(e){
     $("walletBalance").innerText = "Balance unavailable";
     $("balanceTime").innerText = e.message;
   }
 }
 
-$("refreshBalance").onclick = refreshBalance;
-
-// Dashboard live data
 function listenDashboard(){
   roomRef.child("wallet").on("value",snap=>{
     const w = snap.val() || {};
-
     $("dashAddress").innerText = w.address || "Waiting for Mobile 1";
     $("receiveAddress").innerText = w.address || "Waiting for wallet";
     $("dashStatus").innerText = w.connected ? "Wallet connected" : "Not connected";
-    $("dashBalance").innerText =
-      w.balance !== undefined ? Number(w.balance).toFixed(6)+" USDT" : "-- USDT";
-
-    $("dashBalanceTime").innerText = w.balanceUpdatedAt
-      ? "Updated: "+new Date(w.balanceUpdatedAt).toLocaleTimeString()
-      : "Waiting for balance";
+    $("dashBalance").innerText = w.balance !== undefined ? Number(w.balance).toFixed(6)+" USDT" : "-- USDT";
+    $("dashBalanceTime").innerText = w.balanceUpdatedAt ? "Updated: "+new Date(w.balanceUpdatedAt).toLocaleTimeString() : "Waiting for balance";
   });
-
   roomRef.child("requests").on("value",snap=>{
     const data = snap.val() || {};
     $("history").innerHTML = "";
     const entries = Object.entries(data).reverse();
-
-    if(!entries.length){
-      $("history").innerText = "No requests yet.";
-      return;
-    }
-
+    if(!entries.length){$("history").innerText = "No requests yet.";return;}
     entries.forEach(([id,r])=>{
-      const box = document.createElement("div");
-      box.className = "request";
-
-      const title = document.createElement("b");
-      title.textContent = "Status: "+r.status;
-
-      const address = document.createElement("p");
-      address.textContent = "Receiver: "+r.receiver;
-
-      const amount = document.createElement("p");
-      amount.textContent = "Amount: "+r.amount+" USDT";
-
-      const tx = document.createElement("p");
-      tx.className = "small";
-      tx.textContent = "Transaction: "+(r.txHash || "Not submitted");
-
-      box.append(title,address,amount,tx);
-      $("history").appendChild(box);
+      const box=document.createElement("div");box.className="request";
+      const title=document.createElement("b");title.textContent="Status: "+r.status;
+      const address=document.createElement("p");address.textContent="Receiver: "+r.receiver;
+      const amount=document.createElement("p");amount.textContent="Amount: "+r.amount+" USDT";
+      const tx=document.createElement("p");tx.className="meta";tx.textContent="Transaction: "+(r.txHash||"Not submitted");
+      box.append(title,address,amount,tx);$("history").appendChild(box);
     });
   });
 }
 
-// Tablet creates a transfer request
 $("sendRequest").onclick = async () => {
   try{
     if(!roomRef) throw new Error("Firebase is not ready.");
-
-    const receiver = $("receiver").value.trim();
-    const amountText = $("amount").value.trim();
-    const amount = Number(amountText);
-
-    if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)){
-      throw new Error("Enter a valid Ethereum receiver address.");
-    }
-
-    if(!Number.isFinite(amount) || amount <= 0 || amount > 1000000){
-      throw new Error("Enter a valid USDT amount.");
-    }
-
-    const requestRef = roomRef.child("requests").push();
-
-    await requestRef.set({
-      receiver,
-      amount:amountText,
-      status:"pending",
-      createdAt:Date.now()
-    });
-
-    $("sendStatus").innerText = "Request sent to Mobile 1.";
-    $("receiver").value = "";
-    $("amount").value = "";
-
-  }catch(e){
-    $("sendStatus").innerText = e.message;
-  }
+    const receiver=$("receiver").value.trim(), amountText=$("amount").value.trim();
+    if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)) throw new Error("Enter a valid Ethereum receiver address.");
+    if(!/^\d+(\.\d{1,6})?$/.test(amountText) || Number(amountText)<=0 || Number(amountText)>1000000) throw new Error("Enter a valid amount (up to 6 decimal places).");
+    const requestRef=roomRef.child("requests").push();
+    await requestRef.set({receiver,amount:amountText,status:"pending",createdAt:Date.now()});
+    $("sendStatus").innerText="Request sent to Mobile 1.";
+    $("receiver").value="";$("amount").value="";
+  }catch(e){$("sendStatus").innerText=e.message;}
 };
 
-// Mobile 1 receives and reviews requests
 function listenRequests(){
   roomRef.child("requests").on("value",snap=>{
-    const data = snap.val() || {};
-    $("incoming").innerHTML = "";
-
-    const entries = Object.entries(data)
-      .reverse()
-      .filter(([id,r])=>r.status==="pending");
-
-    if(!entries.length){
-      $("incoming").innerText = "No pending request.";
-      return;
-    }
-
+    const data=snap.val()||{};$("incoming").innerHTML="";
+    const entries=Object.entries(data).reverse().filter(([id,r])=>r.status==="pending");
+    if(!entries.length){$("incoming").innerText="No pending request.";return;}
     entries.forEach(([id,r])=>{
-      const box = document.createElement("div");
-      box.className = "request";
-
-      const title = document.createElement("b");
-      title.textContent = "New Send Request";
-
-      const address = document.createElement("p");
-      address.className = "small";
-      address.textContent = "Receiver: "+r.receiver;
-
-      const amount = document.createElement("p");
-      amount.textContent = "Amount: "+r.amount+" USDT";
-
-      const send = document.createElement("button");
-      send.textContent = "Review & Send in Trust Wallet";
-      send.onclick = ()=>sendFromWallet(id,r);
-
-      const reject = document.createElement("button");
-      reject.textContent = "Reject Request";
-      reject.onclick = async ()=>{
-        await roomRef.child("requests/"+id).update({status:"rejected"});
-      };
-
-      box.append(title,address,amount,send,reject);
-      $("incoming").appendChild(box);
+      const box=document.createElement("div");box.className="request";
+      const title=document.createElement("b");title.textContent="New Direct Transfer Request";
+      const address=document.createElement("p");address.className="address";address.textContent="Receiver: "+r.receiver;
+      const amount=document.createElement("p");amount.textContent="Amount: "+r.amount+" USDT";
+      const send=document.createElement("button");send.className="action";send.textContent="Review & Send in Trust Wallet";send.onclick=()=>sendFromWallet(id,r);
+      const reject=document.createElement("button");reject.className="action secondary";reject.textContent="Reject Request";reject.onclick=async()=>{await roomRef.child("requests/"+id).update({status:"rejected"});};
+      box.append(title,address,amount,send,reject);$("incoming").appendChild(box);
     });
   });
 }
 
-// Direct transfer; Trust Wallet asks for confirmation
 async function sendFromWallet(id,r){
   try{
-    if(!walletProvider || !walletAddress){
-      throw new Error("Connect Trust Wallet first.");
-    }
-
-    if(!/^0x[a-fA-F0-9]{40}$/.test(r.receiver)){
-      throw new Error("Invalid receiver address.");
-    }
-
-    const amount = Number(r.amount);
-    if(!Number.isFinite(amount) || amount<=0){
-      throw new Error("Invalid amount.");
-    }
-
-    const chain = await walletProvider.request({method:"eth_chainId"});
-    if(chain.toLowerCase() !== ETH_CHAIN){
-      throw new Error("Select Ethereum Mainnet.");
-    }
-
-    const confirmed = confirm(
-      "Review transfer:\n\n"+
-      "Sender: "+walletAddress+
-      "\nReceiver: "+r.receiver+
-      "\nAmount: "+r.amount+" USDT"+
-      "\n\nContinue to Trust Wallet confirmation?"
-    );
-
-    if(!confirmed) return;
-
-    // USDT has 6 decimal places.
-    const parts = String(r.amount).split(".");
-    if(parts[1] && parts[1].length>6){
-      throw new Error("USDT amount supports up to 6 decimal places.");
-    }
-
-    const rawAmount = BigInt(Math.round(amount*1e6));
+    if(!walletProvider || !walletAddress) throw new Error("Connect Trust Wallet first.");
+    if(!/^0x[a-fA-F0-9]{40}$/.test(r.receiver)) throw new Error("Invalid receiver address.");
+    const amountText=String(r.amount);
+    if(!/^\d+(\.\d{1,6})?$/.test(amountText) || Number(amountText)<=0) throw new Error("Invalid USDT amount.");
+    const chain=await walletProvider.request({method:"eth_chainId"});
+    if(chain.toLowerCase()!==ETH_CHAIN) throw new Error("Select Ethereum Mainnet.");
+    const parts=amountText.split(".");
+    const rawAmount=BigInt(parts[0])*1000000n+BigInt((parts[1]||"").padEnd(6,"0")||"0");
     if(rawAmount<=0n) throw new Error("Amount too small.");
-
-    const data = "0xa9059cbb"+
-      r.receiver.slice(2).toLowerCase().padStart(64,"0")+
-      rawAmount.toString(16).padStart(64,"0");
-
-    const txHash = await walletProvider.request({
-      method:"eth_sendTransaction",
-      params:[{
-        from:walletAddress,
-        to:USDT,
-        value:"0x0",
-        data:data
-      }]
-    });
-
-    await roomRef.child("requests/"+id).update({
-      status:"submitted",
-      txHash,
-      submittedAt:Date.now()
-    });
-
+    const confirmed=confirm("Review direct transfer:\n\nSender: "+walletAddress+"\nReceiver: "+r.receiver+"\nAmount: "+amountText+" USDT\n\nContinue to Trust Wallet confirmation?");
+    if(!confirmed) return;
+    const data="0xa9059cbb"+r.receiver.slice(2).toLowerCase().padStart(64,"0")+rawAmount.toString(16).padStart(64,"0");
+    const txHash=await walletProvider.request({method:"eth_sendTransaction",params:[{from:walletAddress,to:USDT,value:"0x0",data}]});
+    await roomRef.child("requests/"+id).update({status:"submitted",txHash,submittedAt:Date.now()});
     alert("Transaction submitted. Hash: "+txHash);
-
-  }catch(e){
-    alert("Transaction not submitted: "+e.message);
-  }
+  }catch(e){alert("Transaction not submitted: "+e.message);}
 }
 
-// Copy sender wallet address
 $("copyAddress").onclick = async () => {
-  const address = $("receiveAddress").innerText;
-
-  if(!address.startsWith("0x")){
-    alert("Wallet address not available yet.");
-    return;
-  }
-
-  try{
-    await navigator.clipboard.writeText(address);
-    alert("Wallet address copied.");
-  }catch(e){
-    alert("Copy not available in this browser.");
-  }
+  const address=$("receiveAddress").innerText;
+  if(!address.startsWith("0x")){alert("Wallet address not available yet.");return;}
+  try{await navigator.clipboard.writeText(address);alert("Wallet address copied.");}
+  catch(e){alert("Copy not available in this browser.");}
 };
 </script>
 </body>
