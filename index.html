@@ -87,7 +87,12 @@ input{width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-s
     <button class="back" id="backHome">← Back to home</button>
     <section class="panel">
       <h2>USDT Wallet Portal</h2>
-      <p class="sub">Connect your wallet to check the USDT balance on Ethereum Mainnet.</p>
+      <p class="sub">Connect your wallet to check your USDT balance on Ethereum or BNB Smart Chain. The page detects your selected network.</p>
+      <div class="dark-card">
+        <h3>Selected Network</h3>
+        <p id="networkName" class="status">Not connected</p>
+        <button class="action secondary" id="switchNetwork">Switch Network</button>
+      </div>
       <div class="dark-card">
         <h3>Wallet Connection</h3>
         <p id="walletAddress" class="address">Wallet not connected</p>
@@ -117,7 +122,7 @@ input{width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-s
   <main id="dashboardView" class="hidden">
     <section class="panel">
       <h2>Live Wallet Dashboard</h2>
-      <p class="sub">Tablet 2 · Requests are sent to the connected Mobile 1 wallet.</p>
+      <p class="sub">Tablet 2 · Choose the network for each request. Mobile 1 must review and confirm it in Trust Wallet.</p>
       <p class="status" id="firebaseStatus">Connecting to Firebase...</p>
     </section>
     <section class="panel">
@@ -137,8 +142,13 @@ input{width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-s
     <section class="panel">
       <h3>Create Direct Transfer Request</h3>
       <p class="sub">Enter the destination wallet address and amount. Mobile 1 must review and confirm the transaction in Trust Wallet.</p>
-      <input id="receiver" placeholder="Receiver Ethereum Address" autocomplete="off">
-      <input id="amount" type="number" min="0.000001" step="0.000001" placeholder="USDT Amount">
+      <label for="requestNetwork" class="meta">Request network</label>
+      <select id="requestNetwork" style="width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-size:15px;margin:7px 0;background:#fff;color:#172c28">
+        <option value="0x1">Ethereum Mainnet · USDT</option>
+        <option value="0x38">BNB Smart Chain · Binance-Peg USDT</option>
+      </select>
+      <input id="receiver" placeholder="Receiver wallet address (0x...)" autocomplete="off">
+      <input id="amount" type="number" min="0.000001" step="any" placeholder="USDT Amount">
       <div class="warning">Check the receiver address and amount carefully. Blockchain transfers are generally irreversible. Network gas fees are separate.</div>
       <button class="action" id="sendRequest">Send Request to Mobile 1</button>
       <p id="sendStatus" class="status"></p>
@@ -174,13 +184,66 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 const ROOM_ID = "simple-usdt-experiment";
-const USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
-const ETH_CHAIN = "0x1";
+
+const NETWORKS = {
+  "0x1": {
+    name: "Ethereum Mainnet",
+    tokenName: "Tether USD (USDT)",
+    token: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    decimals: 6,
+    symbol: "ETH",
+    explorer: "https://etherscan.io/tx/"
+  },
+  "0x38": {
+    name: "BNB Smart Chain",
+    tokenName: "Binance-Peg BSC-USD",
+    token: "0x55d398326f99059fF775485246999027B3197955",
+    decimals: 18,
+    symbol: "BNB",
+    explorer: "https://bscscan.com/tx/"
+  }
+};
+
 const params = new URLSearchParams(location.search);
 const view = params.get("view");
 const isWallet = view === "wallet";
 const isDashboard = view === "dashboard";
-let roomRef = null, walletProvider = null, walletAddress = null, balanceTimer = null;
+let roomRef = null, walletProvider = null, walletAddress = null, balanceTimer = null, activeChainId = null;
+
+function getNetwork(chainId){
+  const id = String(chainId || "").toLowerCase();
+  return NETWORKS[id] ? {id, ...NETWORKS[id]} : null;
+}
+
+function updateNetworkLabel(chainId){
+  const network = getNetwork(chainId);
+  if($("networkName")) $("networkName").innerText = network ? network.name + " · " + network.tokenName : "Unsupported network · Switch to Ethereum or BNB Smart Chain";
+}
+
+async function switchToNetwork(chainId){
+  const network = NETWORKS[String(chainId).toLowerCase()];
+  if(!network) throw new Error("Unsupported network.");
+  try{
+    await walletProvider.request({method:"wallet_switchEthereumChain",params:[{chainId:String(chainId).toLowerCase()}]});
+  }catch(e){
+    if(e.code !== 4902) throw e;
+    if(String(chainId).toLowerCase() === "0x38"){
+      await walletProvider.request({method:"wallet_addEthereumChain",params:[{
+        chainId:"0x38",chainName:"BNB Smart Chain",
+        nativeCurrency:{name:"BNB",symbol:"BNB",decimals:18},
+        rpcUrls:["https://bsc-dataseed.binance.org/"],
+        blockExplorerUrls:["https://bscscan.com/"]
+      }]});
+    }else{
+      await walletProvider.request({method:"wallet_addEthereumChain",params:[{
+        chainId:"0x1",chainName:"Ethereum Mainnet",
+        nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18},
+        rpcUrls:["https://cloudflare-eth.com/"],
+        blockExplorerUrls:["https://etherscan.io/"]
+      }]});
+    }
+  }
+}
 
 function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
@@ -215,12 +278,15 @@ async function connectWallet(){
     if(!walletProvider) throw new Error("Open this page inside Trust Wallet browser.");
     const accounts = await walletProvider.request({method:"eth_requestAccounts"});
     if(!accounts.length) throw new Error("Wallet account not found.");
-    const chain = await walletProvider.request({method:"eth_chainId"});
-    if(chain.toLowerCase() !== ETH_CHAIN) throw new Error("Please select Ethereum Mainnet in Trust Wallet.");
+    const chain = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+    const network = getNetwork(chain);
+    if(!network) throw new Error("Please select Ethereum Mainnet or BNB Smart Chain.");
+    activeChainId = chain;
     walletAddress = accounts[0];
+    updateNetworkLabel(chain);
     $("walletAddress").innerText = walletAddress;
-    $("walletStatus").innerText = "Connected · Ethereum Mainnet";
-    if(roomRef) await roomRef.child("wallet").update({address:walletAddress,connected:true,updatedAt:Date.now()});
+    $("walletStatus").innerText = "Connected · " + network.name;
+    if(roomRef) await roomRef.child("wallet").update({address:walletAddress,connected:true,chainId:chain,network:network.name,updatedAt:Date.now()});
     await refreshBalance();
     if(balanceTimer) clearInterval(balanceTimer);
     balanceTimer = setInterval(refreshBalance,30000);
@@ -241,11 +307,28 @@ async function connectWallet(){
         if(roomRef) await roomRef.child("wallet").update({address:walletAddress,connected:true,updatedAt:Date.now()});
         await refreshBalance();
       });
-      walletProvider.on("chainChanged", () => location.reload());
+      walletProvider.on("chainChanged", chainId => {
+        activeChainId = String(chainId).toLowerCase();
+        updateNetworkLabel(activeChainId);
+        location.reload();
+      });
     }
   }catch(e){$("walletStatus").innerText = e.message;}
 }
+
 $("connectWallet").onclick = connectWallet;
+
+$("switchNetwork").onclick = async () => {
+  try{
+    if(!walletProvider) walletProvider = window.trustwallet?.ethereum || window.ethereum;
+    if(!walletProvider) throw new Error("Open this page inside Trust Wallet browser and connect first.");
+    const current = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+    const target = current === "0x1" ? "0x38" : "0x1";
+    await switchToNetwork(target);
+    location.reload();
+  }catch(e){$("walletStatus").innerText = e.message;}
+};
+
 $("refreshBalance").onclick = async () => {
   if(!walletAddress) await connectWallet();
   else await refreshBalance();
@@ -254,15 +337,18 @@ $("refreshBalance").onclick = async () => {
 async function refreshBalance(){
   if(!walletAddress || !walletProvider) return;
   try{
-    const chain = await walletProvider.request({method:"eth_chainId"});
-    if(chain.toLowerCase() !== ETH_CHAIN) throw new Error("Switch to Ethereum Mainnet.");
+    const chain = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+    const network = getNetwork(chain);
+    if(!network) throw new Error("Switch to Ethereum Mainnet or BNB Smart Chain.");
+    activeChainId = chain;
+    updateNetworkLabel(chain);
     const data = "0x70a08231" + walletAddress.slice(2).toLowerCase().padStart(64,"0");
-    const result = await walletProvider.request({method:"eth_call",params:[{to:USDT,data},"latest"]});
+    const result = await walletProvider.request({method:"eth_call",params:[{to:network.token,data},"latest"]});
     const raw = BigInt(result);
-    const formatted = (Number(raw)/1e6).toFixed(6);
+    const formatted = (Number(raw)/(10 ** network.decimals)).toFixed(Math.min(network.decimals,6));
     $("walletBalance").innerText = formatted + " USDT";
-    $("balanceTime").innerText = "Updated: " + new Date().toLocaleTimeString();
-    if(roomRef) await roomRef.child("wallet").update({balance:formatted,balanceUpdatedAt:Date.now(),address:walletAddress,connected:true});
+    $("balanceTime").innerText = "Updated: " + new Date().toLocaleTimeString() + " · " + network.name;
+    if(roomRef) await roomRef.child("wallet").update({balance:formatted,balanceUpdatedAt:Date.now(),address:walletAddress,connected:true,chainId:chain,network:network.name});
   }catch(e){
     $("walletBalance").innerText = "Balance unavailable";
     $("balanceTime").innerText = e.message;
@@ -274,10 +360,11 @@ function listenDashboard(){
     const w = snap.val() || {};
     $("dashAddress").innerText = w.address || "Waiting for Mobile 1";
     $("receiveAddress").innerText = w.address || "Waiting for wallet";
-    $("dashStatus").innerText = w.connected ? "Wallet connected" : "Not connected";
+    $("dashStatus").innerText = w.connected ? "Wallet connected · " + (w.network || "Network not reported") : "Not connected";
     $("dashBalance").innerText = w.balance !== undefined ? Number(w.balance).toFixed(6)+" USDT" : "-- USDT";
-    $("dashBalanceTime").innerText = w.balanceUpdatedAt ? "Updated: "+new Date(w.balanceUpdatedAt).toLocaleTimeString() : "Waiting for balance";
+    $("dashBalanceTime").innerText = w.balanceUpdatedAt ? "Updated: "+new Date(w.balanceUpdatedAt).toLocaleTimeString()+" · "+(w.network || "") : "Waiting for balance";
   });
+
   roomRef.child("requests").on("value",snap=>{
     const data = snap.val() || {};
     $("history").innerHTML = "";
@@ -288,8 +375,9 @@ function listenDashboard(){
       const title=document.createElement("b");title.textContent="Status: "+r.status;
       const address=document.createElement("p");address.textContent="Receiver: "+r.receiver;
       const amount=document.createElement("p");amount.textContent="Amount: "+r.amount+" USDT";
+      const network=document.createElement("p");network.className="meta";network.textContent="Network: "+(r.network || "Not specified");
       const tx=document.createElement("p");tx.className="meta";tx.textContent="Transaction: "+(r.txHash||"Not submitted");
-      box.append(title,address,amount,tx);$("history").appendChild(box);
+      box.append(title,address,amount,network,tx);$("history").appendChild(box);
     });
   });
 }
@@ -298,11 +386,15 @@ $("sendRequest").onclick = async () => {
   try{
     if(!roomRef) throw new Error("Firebase is not ready.");
     const receiver=$("receiver").value.trim(), amountText=$("amount").value.trim();
-    if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)) throw new Error("Enter a valid Ethereum receiver address.");
-    if(!/^\d+(\.\d{1,6})?$/.test(amountText) || Number(amountText)<=0 || Number(amountText)>1000000) throw new Error("Enter a valid amount (up to 6 decimal places).");
+    const chainId=String($("requestNetwork").value).toLowerCase();
+    const network=getNetwork(chainId);
+    if(!network) throw new Error("Select a supported network.");
+    if(!/^0x[a-fA-F0-9]{40}$/.test(receiver)) throw new Error("Enter a valid EVM receiver address.");
+    const decimalPattern = new RegExp("^\\d+(\\.\\d{1,"+network.decimals+"})?$");
+    if(!decimalPattern.test(amountText) || !Number.isFinite(Number(amountText)) || Number(amountText)<=0) throw new Error("Enter a valid positive amount with up to "+network.decimals+" decimal places.");
     const requestRef=roomRef.child("requests").push();
-    await requestRef.set({receiver,amount:amountText,status:"pending",createdAt:Date.now()});
-    $("sendStatus").innerText="Request sent to Mobile 1.";
+    await requestRef.set({receiver,amount:amountText,chainId,network:network.name,tokenName:network.tokenName,status:"pending",createdAt:Date.now()});
+    $("sendStatus").innerText="Request sent to Mobile 1 · "+network.name+".";
     $("receiver").value="";$("amount").value="";
   }catch(e){$("sendStatus").innerText=e.message;}
 };
@@ -317,9 +409,10 @@ function listenRequests(){
       const title=document.createElement("b");title.textContent="New Direct Transfer Request";
       const address=document.createElement("p");address.className="address";address.textContent="Receiver: "+r.receiver;
       const amount=document.createElement("p");amount.textContent="Amount: "+r.amount+" USDT";
+      const net=document.createElement("p");net.className="meta";net.textContent="Network: "+(r.network || "Not specified");
       const send=document.createElement("button");send.className="action";send.textContent="Review & Send in Trust Wallet";send.onclick=()=>sendFromWallet(id,r);
       const reject=document.createElement("button");reject.className="action secondary";reject.textContent="Reject Request";reject.onclick=async()=>{await roomRef.child("requests/"+id).update({status:"rejected"});};
-      box.append(title,address,amount,send,reject);$("incoming").appendChild(box);
+      box.append(title,address,amount,net,send,reject);$("incoming").appendChild(box);
     });
   });
 }
@@ -328,19 +421,30 @@ async function sendFromWallet(id,r){
   try{
     if(!walletProvider || !walletAddress) throw new Error("Connect Trust Wallet first.");
     if(!/^0x[a-fA-F0-9]{40}$/.test(r.receiver)) throw new Error("Invalid receiver address.");
+    const chainId = String(r.chainId || "").toLowerCase();
+    const network = getNetwork(chainId);
+    if(!network) throw new Error("This request has no valid supported network. Ask the dashboard to create it again.");
     const amountText=String(r.amount);
-    if(!/^\d+(\.\d{1,6})?$/.test(amountText) || Number(amountText)<=0) throw new Error("Invalid USDT amount.");
-    const chain=await walletProvider.request({method:"eth_chainId"});
-    if(chain.toLowerCase()!==ETH_CHAIN) throw new Error("Select Ethereum Mainnet.");
+    const decimalPattern = new RegExp("^\\d+(\\.\\d{1,"+network.decimals+"})?$");
+    if(!decimalPattern.test(amountText) || !Number.isFinite(Number(amountText)) || Number(amountText)<=0) throw new Error("Invalid token amount.");
+    const chain=String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+    if(chain!==chainId){
+      const choice=confirm("This request is for "+network.name+". Your wallet is on "+(getNetwork(chain)?.name || chain)+". Switch network now?");
+      if(!choice) return;
+      await switchToNetwork(chainId);
+      alert("Network switched. Please tap Review & Send again to review the request on the correct network.");
+      return;
+    }
     const parts=amountText.split(".");
-    const rawAmount=BigInt(parts[0])*1000000n+BigInt((parts[1]||"").padEnd(6,"0")||"0");
+    const fraction=(parts[1]||"").padEnd(network.decimals,"0");
+    const rawAmount=BigInt(parts[0])* (10n ** BigInt(network.decimals)) + BigInt(fraction || "0");
     if(rawAmount<=0n) throw new Error("Amount too small.");
-    const confirmed=confirm("Review direct transfer:\n\nSender: "+walletAddress+"\nReceiver: "+r.receiver+"\nAmount: "+amountText+" USDT\n\nContinue to Trust Wallet confirmation?");
+    const confirmed=confirm("Review direct transfer:\n\nNetwork: "+network.name+"\nToken: "+network.tokenName+"\nSender: "+walletAddress+"\nReceiver: "+r.receiver+"\nAmount: "+amountText+" USDT\n\nContinue to Trust Wallet confirmation?");
     if(!confirmed) return;
     const data="0xa9059cbb"+r.receiver.slice(2).toLowerCase().padStart(64,"0")+rawAmount.toString(16).padStart(64,"0");
-    const txHash=await walletProvider.request({method:"eth_sendTransaction",params:[{from:walletAddress,to:USDT,value:"0x0",data}]});
+    const txHash=await walletProvider.request({method:"eth_sendTransaction",params:[{from:walletAddress,to:network.token,value:"0x0",data}]});
     await roomRef.child("requests/"+id).update({status:"submitted",txHash,submittedAt:Date.now()});
-    alert("Transaction submitted. Hash: "+txHash);
+    alert("Transaction submitted. Hash: "+txHash+"\nExplorer: "+network.explorer+txHash);
   }catch(e){alert("Transaction not submitted: "+e.message);}
 }
 
