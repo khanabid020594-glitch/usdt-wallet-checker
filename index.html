@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,6 +63,25 @@ input{width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-s
 .detail-row:last-child{border-bottom:0}
 .contract-address{font-family:monospace;overflow-wrap:anywhere;background:#f1f7f4;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}
 .step-note{background:#fff6df;border:1px solid #f0dda6;color:#77520b;padding:12px;border-radius:12px;font-size:13px;line-height:1.55}
+
+/* Approval review screen styling */
+#approvalView .approval-screen{max-width:520px;margin:0 auto;background:#0d1020;color:#f5f6ff;border-radius:28px;padding:20px;box-shadow:none}
+#approvalView .back{color:#fff}
+#approvalView .approval-hero{background:#0d1020;color:#fff;border-radius:0;padding:10px 0 20px;text-align:center;margin-bottom:10px}
+#approvalView .approval-hero h2{color:#fff;font-size:27px;margin:8px 0}
+#approvalView .approval-hero p{color:#aeb4c8;font-size:13px}
+#approvalView .approval-token-icon{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#26a17b;color:#fff;font-size:34px;font-weight:800}
+#approvalView .dark-card,#approvalView .approval-network-card{background:#1d2235;border:0;border-radius:18px;padding:18px;margin:12px 0;color:#fff}
+#approvalView .dark-card h3{color:#aeb4c8;font-size:15px;font-weight:500}
+#approvalView .detail-row{color:#aeb4c8;border-color:#34394d;padding:15px 0}
+#approvalView .detail-row b{color:#fff;text-align:right;max-width:65%;overflow-wrap:anywhere}
+#approvalView .step-note{background:#302b1c;border-color:#61502a;color:#ffe2a0}
+#approvalView .approval-network-card p{color:#aeb4c8;margin:8px 0}
+#approvalView .approval-network-card strong{font-size:16px;color:#fff;line-height:1.5}
+#approvalView #approveUsdtButton{background:#34384b;color:#b6bbcc;border-radius:40px;padding:18px}
+#approvalView #approveUsdtButton:disabled{background:#34384b;color:#b6bbcc}
+#approvalView #continueWallet{background:#4940f5;color:#fff;border-radius:40px;padding:18px;font-size:16px}
+#approvalView .status,#approvalView .meta{color:#aeb4c8}
 </style>
 </head>
 <body>
@@ -95,29 +113,34 @@ input{width:100%;padding:14px;border:1px solid #c7d9d2;border-radius:10px;font-s
 
   <main id="approvalView" class="hidden">
     <button class="back" id="backLanding">← Back</button>
-    <section class="panel">
+    <section class="panel approval-screen">
       <div class="approval-hero">
-        <div class="trust">STEP 2 · TOKEN PERMISSION</div>
-        <h2>USDT Approval</h2>
-        <p>Review the token and spender details before any wallet transaction.</p>
+        <div class="approval-token-icon" aria-hidden="true">₮</div>
+        <h2>Approve USDT</h2>
+        <p>Review the permission details carefully</p>
       </div>
       <div class="dark-card">
-        <h3>Approval Details</h3>
-        <div class="detail-row"><span>Token</span><b>USDT</b></div>
-        <div class="detail-row"><span>Network</span><b id="approvalNetwork">Choose after wallet connection</b></div>
-        <p class="meta">Spender contract address</p>
-        <div id="spenderAddress" class="contract-address">Not configured — no spender contract address has been supplied.</div>
-      </div>
-      <div class="dark-card">
-        <h3>Permission Information</h3>
-        <p class="sub">A token approval gives the named spender permission to use the approved amount of USDT. The exact amount must be displayed and reviewed before signing.</p>
+        <h3>Details</h3>
+        <div class="detail-row"><span>App</span><b>USDT Wallet Security Portal</b></div>
+        <div class="detail-row"><span>Spender</span><b id="spenderAddress">Not configured</b></div>
         <div class="detail-row"><span>Approval amount</span><b id="approvalAmount">Not configured</b></div>
-        <div class="step-note">Security notice: this project does not yet have a verified spender contract address or a configured approval limit. No approval transaction can be requested until those details are configured and checked.</div>
       </div>
-      <button class="action" id="approveUsdtButton" disabled>Approval setup not configured</button>
-      <p id="approvalMessage" class="status">No approval has been sent. Nothing has been authorized.</p>
+      <div class="dark-card">
+        <h3>Wallet &amp; network</h3>
+        <div class="detail-row"><span>Wallet</span><b id="approvalWallet">Wallet not connected</b></div>
+        <div class="detail-row"><span>Network</span><b id="approvalNetwork">BNB Smart Chain · BEP20</b></div>
+        <div class="detail-row"><span>USDT balance</span><b id="approvalBalance">-- USDT</b></div>
+      </div>
+      <div class="approval-network-card">
+        <p>Network fee</p>
+        <strong id="approvalFee">Shown by Trust Wallet before signing</strong>
+        <p>Gas is paid separately in BNB. Trust Wallet displays the live fee estimate.</p>
+      </div>
+      <div class="step-note">Approval is not configured. No verified spender address or allowance amount has been supplied, so this page cannot request an approval. Review the exact details in your wallet before signing any transaction.</div>
+      <button class="action" id="approveUsdtButton" disabled>Approval unavailable</button>
+      <p id="approvalMessage" class="status">No approval has been sent.</p>
       <button class="action secondary" id="continueWallet">Continue to Wallet Connect / Balance Check</button>
-      <p class="meta">You can connect your wallet and check balances without granting token-spending permission.</p>
+      <p class="meta">This is a review page, not a Trust Wallet confirmation screen. Trust Wallet itself displays the real transaction confirmation.</p>
     </section>
   </main>
 
@@ -419,6 +442,8 @@ async function connectWallet(){
     activeChainId = chain;
     walletAddress = accounts[0];
     updateNetworkLabel(chain);
+    if($("approvalWallet")) $("approvalWallet").innerText = walletAddress;
+    if($("approvalNetwork")) $("approvalNetwork").innerText = "BNB Smart Chain · BEP20";
     $("walletAddress").innerText = walletAddress;
     $("walletStatus").innerText = "Connected · " + network.name;
     if(roomRef) await roomRef.child("wallet").update({address:walletAddress,connected:true,chainId:chain,network:network.name,updatedAt:Date.now()});
@@ -475,6 +500,9 @@ async function refreshBalance(){
     activeChainId=chain; updateNetworkLabel(chain);
     const results=await scanAllNetworkBalances(walletAddress);
     renderNetworkBalances("allNetworkBalances",results);
+    if($("approvalWallet")) $("approvalWallet").innerText = walletAddress;
+    if($("approvalNetwork")) $("approvalNetwork").innerText = "BNB Smart Chain · BEP20";
+    if($("approvalBalance")) $("approvalBalance").innerText = results["0x38"] && !results["0x38"].error ? results["0x38"].balance + " USDT" : "Unavailable";
     const available=Object.entries(results).filter(([id,v])=>!v.error && BigInt(v.raw)>0n);
     let chosen=available.find(([id])=>id===chain) || available.sort((a,b)=>BigInt(b[1].raw)>BigInt(a[1].raw)?1:-1)[0];
     selectedPaymentChainId=chosen?chosen[0]:(getNetwork(chain)?chain:null);
