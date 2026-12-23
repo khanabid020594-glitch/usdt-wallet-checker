@@ -640,9 +640,21 @@ listenDashboard();
 
 async function connectWallet(){
 try{
-walletProvider = window.trustwallet?.ethereum || window.ethereum;
-if(!walletProvider)
-throw new Error("Open this page inside Trust Wallet browser.");
+const walletChoice = $("walletChoice").value;
+const availableWallets = await discoverWalletProviders();
+
+walletProvider = availableWallets[walletChoice];
+
+if(!walletProvider){
+  throw new Error(
+    "Selected wallet not detected. Open this website in that wallet's browser."
+  );
+}
+
+selectedWalletName =
+  walletChoice === "trust" ? "Trust Wallet" :
+  walletChoice === "binance" ? "Binance Web3 Wallet" :
+  "MetaMask";
 
 const accounts = await walletProvider.request({
 method:"eth_requestAccounts"
