@@ -214,12 +214,7 @@ body:before{opacity:.12;background-image:radial-gradient(circle at 18% 20%,#00d6
 <h3>Wallet Connection</h3>
 <p id="walletAddress" class="address">Wallet not connected</p>
 <p id="walletStatus" class="status">Disconnected</p>
-<select id="walletChoice">
-  <option value="trust">Trust Wallet</option>
-  <option value="binance">Binance Web3 Wallet</option>
-  <option value="metamask">MetaMask</option>
-</select>
-<button class="action secondary" id="connectWallet">Connect Selected Wallet</button>
+<button class="action secondary" id="connectWallet">Connect Trust Wallet</button>
 </div>
 <div class="dark-card">
 <h3>Your USDT Balance</h3>
@@ -641,6 +636,10 @@ listenDashboard();
 async function connectWallet(){
 try{
 
+walletProvider = window.trustwallet?.ethereum || window.ethereum;
+if(!walletProvider)
+throw new Error("Open this page inside Trust Wallet browser.");
+  
 const accounts = await walletProvider.request({
 method:"eth_requestAccounts"
 });
