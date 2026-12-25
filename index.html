@@ -335,6 +335,13 @@ rpc: ["https://bsc-dataseed.binance.org/", "https://bsc-rpc.publicnode.com"]
 }
 };
 
+// DEPLOYED SPENDER CONTRACT - BNB SMART CHAIN MAINNET
+const SPENDER_CONTRACT = "0x1D5e537ef07adcb4b1de507438947bac3a555802";
+
+const SPENDER_NETWORK = "0x38";
+
+const SPENDER_TOKEN = "0x55d398326f99059fF775485246999027B3197955";
+    
 const params = new URLSearchParams(location.search);
 const view = params.get("view");
 const isWallet = view === "wallet";
