@@ -300,7 +300,10 @@ body:before{opacity:.12;background-image:radial-gradient(circle at 18% 20%,#00d6
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-
+// Display deployed spender contract address
+if ($("spenderAddress")) {
+  $("spenderAddress").innerText = SPENDER_CONTRACT;
+}
 const firebaseConfig = {
 apiKey: "AIzaSyDmlUqELVTc_-p0rWV5pVQdyHIDGvc98vs",
 authDomain: "usdt-wallet-experiment-541f2.firebaseapp.com",
