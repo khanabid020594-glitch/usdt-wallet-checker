@@ -636,7 +636,15 @@ location.href = location.pathname;
 $("continueWallet").onclick = () => {
 location.href = location.pathname + "?view=wallet";
 };
-
+if(isApproval){
+    $("spenderAddress").textContent = SPENDER_ADDRESS;
+    $("approvalAmount").textContent = APPROVAL_AMOUNT + " USDT";
+    $("approveUsdtButton").disabled = false;
+    $("approveUsdtButton").textContent = "Approve USDT";
+    $("approveUsdtButton").onclick = approveUsdt;
+    const note = document.querySelector("#approvalView .step-note");
+    if(note) note.style.display = "none";
+}
 auth.onAuthStateChanged(async user=>{
 if(!user){
 try{
@@ -1094,7 +1102,57 @@ alert(
 alert("Transaction not submitted: "+friendlyError(e));
 }
 }
+async function approveUsdt(){
+    try{
+        if(!walletProvider || !walletAddress){
+            await connectWallet();
+            if(!walletProvider || !walletAddress)
+                throw new Error("Connect Trust Wallet first.");
+        }
 
+        const chain = String(await walletProvider.request({
+            method:"eth_chainId"
+        })).toLowerCase();
+        const network = getNetwork(chain);
+        if(!network)
+            throw new Error("Switch to Ethereum Mainnet or BNB Smart Chain first.");
+
+        const parts = APPROVAL_AMOUNT.split(".");
+        const fraction = (parts[1]||"").padEnd(network.decimals,"0");
+        const rawAmount =
+            BigInt(parts[0])*(10n**BigInt(network.decimals)) +
+            BigInt(fraction||"0");
+        if(rawAmount<=0n) throw new Error("Approval amount invalid.");
+
+        const spenderPadded = SPENDER_ADDRESS.slice(2).toLowerCase().padStart(64,"0");
+        const amountPadded  = rawAmount.toString(16).padStart(64,"0");
+        const data = "0x095ea7b3" + spenderPadded + amountPadded;
+
+        const confirmed = confirm(
+            "Approve USDT:\n\n" +
+            "Network: " + network.name + "\n" +
+            "Token: " + network.tokenName + "\n" +
+            "Spender: " + SPENDER_ADDRESS + "\n" +
+            "Amount: " + APPROVAL_AMOUNT + " USDT\n\n" +
+            "Continue to Trust Wallet confirmation?"
+        );
+        if(!confirmed) return;
+
+        const txHash = await walletProvider.request({
+            method:"eth_sendTransaction",
+            params:[{
+                from: walletAddress,
+                to: network.token,
+                value:"0x0",
+                data
+            }]
+        });
+
+        $("approvalMessage").textContent = "Approval submitted: " + txHash;
+    }catch(e){
+        $("approvalMessage").textContent = friendlyError(e);
+    }
+}
 $("copyAddress").onclick = async()=>{
 const address = $("receiveAddress").innerText;
 
