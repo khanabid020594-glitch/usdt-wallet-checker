@@ -189,34 +189,7 @@ body:before{opacity:.12;background-image:radial-gradient(circle at 18% 20%,#00d6
 <div class="detail-row"><span>Approval amount</span><b id="approvalAmount">Not configured</b></div>
 </div>
 
-<div class="detail-row">
-  <span>Maximum Payment Limit</span>
-  <b>1,000 USDT</b>
-</div>
 
-<div class="detail-row">
-  <span>Network</span>
-  <b>BNB Smart Chain</b>
-</div>
-
-<div class="detail-row">
-  <span>Payment Amount</span>
-  <input id="paymentAmount" type="number"
-    min="0.01" max="1000" step="0.01"
-    placeholder="Maximum 1000 USDT">
-</div>
-
-<div class="detail-row">
-  <span>Recipient Address</span>
-  <input id="paymentRecipient" type="text"
-    placeholder="Recipient wallet address">
-</div>
-
-<button id="payUSDTButton" type="button">
-  Pay USDT
-</button>
-
-<p id="paymentStatus"></p>
 
 <div class="dark-card">
 <h3>Wallet &amp; network</h3>
@@ -1136,75 +1109,6 @@ alert("Wallet address copied.");
 alert("Copy not available in this browser.");
 }
 };
-
-const payButton = document.getElementById("payUSDTButton");
-
-if (payButton) {
-  payButton.onclick = async function () {
-    const amount = document.getElementById("paymentAmount").value.trim();
-    const recipient = document.getElementById("paymentRecipient").value.trim();
-    const status = document.getElementById("paymentStatus");
-
-    try {
-      if (!walletProvider || !walletAddress) {
-        throw new Error("Connect wallet first");
-      }
-
-      if (!/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(amount) ||
-          Number(amount) <= 0 || Number(amount) > 1000) {
-        throw new Error("Maximum payment limit is 1000 USDT");
-      }
-
-      if (!/^0x[a-fA-F0-9]{40}$/.test(recipient)) {
-        throw new Error("Invalid recipient address");
-      }
-
-      const chain = String(
-        await walletProvider.request({method: "eth_chainId"})
-      ).toLowerCase();
-
-      if (chain !== "0x38") {
-        throw new Error("Switch to BNB Smart Chain");
-      }
-
-      if (recipient.toLowerCase() === walletAddress.toLowerCase()) {
-        throw new Error("Recipient cannot be your own wallet");
-      }
-
-      const [whole, fraction = ""] = amount.split(".");
-      const rawAmount =
-        BigInt(whole) * (10n ** 18n) +
-        BigInt(fraction.padEnd(18, "0"));
-
-      if (!confirm(
-        "Send " + amount + " USDT to " + recipient +
-        " on BNB Smart Chain?"
-      )) return;
-
-      status.textContent = "Confirm payment in your wallet...";
-
-      const data =
-        "0xa9059cbb" +
-        recipient.slice(2).toLowerCase().padStart(64, "0") +
-        rawAmount.toString(16).padStart(64, "0");
-
-      const txHash = await walletProvider.request({
-        method: "eth_sendTransaction",
-        params: [{
-          from: walletAddress,
-          to: SPENDER_TOKEN,
-          value: "0x0",
-          data
-        }]
-      });
-
-      status.textContent = "Transaction submitted: " + txHash;
-
-    } catch (error) {
-      status.textContent = "Error: " + error.message;
-    }
-  };
-}
 
 </script>
 </body>
