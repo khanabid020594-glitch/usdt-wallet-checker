@@ -617,9 +617,11 @@ hide("walletView");
 hide("dashboardView");
 }
 
-$("checkNow").onclick = () => {
-location.href = location.pathname + "?view=approval";
-};
+if ($("continueWallet")) {
+    $("continueWallet").onclick = () => {
+        location.href = location.pathname + "?view=wallet";
+    };
+}
 $("backHome").onclick = () => {
 location.href = location.pathname;
 };
