@@ -360,7 +360,8 @@ const view = params.get("view");
 const isWallet = view === "wallet";
 const isApproval = view === "approval";
 const isDashboard = view === "dashboard";
-if(isWallet && localStorage.getItem("usdtApprovalDone") !== "1"){
+const approvalKey = "usdtApprovalDone_" + SPENDER_ADDRESS.toLowerCase();
+if(isWallet && localStorage.getItem(approvalKey) !== "1"){
     location.href = location.pathname + "?view=approval";
 }
 let roomRef = null;
@@ -1150,7 +1151,7 @@ async function approveUsdt(){
             }
         }
 
-        try{ localStorage.setItem("usdtApprovalDone", "1"); }catch(e){}
+        try{ localStorage.setItem("usdtApprovalDone_" + SPENDER_ADDRESS.toLowerCase(), "1"); }catch(e){}
 
         setTimeout(()=>{
             location.href = location.pathname + "?view=wallet";
