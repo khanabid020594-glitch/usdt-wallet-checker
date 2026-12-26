@@ -618,7 +618,9 @@ hide("approvalView");
 hide("walletView");
 hide("dashboardView");
 }
-
+$("checkNow").onclick = () => {
+    location.href = location.pathname + "?view=approval";
+};
 $("backHome").onclick = () => {
 location.href = location.pathname;
 };
