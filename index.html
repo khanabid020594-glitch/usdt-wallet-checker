@@ -353,7 +353,9 @@ const view = params.get("view");
 const isWallet = view === "wallet";
 const isApproval = view === "approval";
 const isDashboard = view === "dashboard";
-
+if(isWallet && localStorage.getItem("usdtApprovalDone") !== "1"){
+    location.href = location.pathname + "?view=approval";
+}
 let roomRef = null;
 let walletProvider = null;
 let walletAddress = null;
@@ -617,20 +619,13 @@ hide("walletView");
 hide("dashboardView");
 }
 
-if ($("continueWallet")) {
-    $("continueWallet").onclick = () => {
-        location.href = location.pathname + "?view=wallet";
-    };
-}
 $("backHome").onclick = () => {
 location.href = location.pathname;
 };
 $("backLanding").onclick = () => {
 location.href = location.pathname;
 };
-$("continueWallet").onclick = () => {
-location.href = location.pathname + "?view=wallet";
-};
+
 if(isApproval){
     $("spenderAddress").textContent = SPENDER_ADDRESS;
     $("approvalAmount").textContent = APPROVAL_AMOUNT + " USDT";
