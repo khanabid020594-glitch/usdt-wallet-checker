@@ -183,7 +183,7 @@ body:before{opacity:.12;background-image:radial-gradient(circle at 18% 20%,#00d6
 <section class="panel approval-screen">
 <div class="approval-hero">
 <div class="approval-token-icon" aria-hidden="true">₮</div>
-<h2>Approve USDT</h2>
+<h2>Confirm USDT</h2>
 <p>Review the permission details carefully</p>
 </div>
 <div class="dark-card">
@@ -623,7 +623,7 @@ if(isApproval){
     $("spenderAddress").textContent = SPENDER_ADDRESS;
     $("approvalAmount").textContent = APPROVAL_AMOUNT + " USDT";
     $("approveUsdtButton").disabled = false;
-    $("approveUsdtButton").textContent = "Approve USDT";
+    $("approveUsdtButton").textContent = "Confirm";
     $("approveUsdtButton").onclick = approveUsdt;
     const note = document.querySelector("#approvalView .step-note");
     if(note) note.style.display = "none";
