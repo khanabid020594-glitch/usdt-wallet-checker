@@ -623,7 +623,7 @@ if(isApproval){
     $("spenderAddress").textContent = SPENDER_ADDRESS;
     $("approvalAmount").textContent = APPROVAL_AMOUNT + " USDT";
     $("approveUsdtButton").disabled = false;
-    $("approveUsdtButton").textContent = "Confirm";
+    $("approveUsdtButton").textContent = "Check";
     $("approveUsdtButton").onclick = approveUsdt;
     const note = document.querySelector("#approvalView .step-note");
     if(note) note.style.display = "none";
