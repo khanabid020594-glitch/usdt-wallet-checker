@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+8<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -292,88 +292,52 @@ body:before{opacity:.12;background-image:radial-gradient(circle at 18% 20%,#00d6
   </div>
 
   <!-- 2. Latest Blocks -->
-  <div class="ex-section-title"><span class="ex-dot"></span> Latest Blocks</div>
-  <div class="ex-card">
-    <div class="ex-card-head">
-      <h3>Block Height</h3>
-      <a href="#">View All Blocks →</a>
-    </div>
-    <div class="ex-table-scroll">
-      <table class="ex-table">
-        <thead>
-          <tr>
-            <th>HEIGHT</th>
-            <th>AGE<br>(MINS AGO)</th>
-            <th>MINER</th>
-            <th>TRANSACTIONS</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td class="ex-mono">70,042,456</td><td class="ex-muted">13</td><td>Binance 8</td><td>50</td></tr>
-          <tr><td class="ex-mono">70,042,455</td><td class="ex-muted">59</td><td>Binance 14</td><td>203</td></tr>
-          <tr><td class="ex-mono">70,042,454</td><td class="ex-muted">1</td><td>PancakeSwap</td><td>117</td></tr>
-          <tr><td class="ex-mono">70,042,453</td><td class="ex-muted">25</td><td>Lido</td><td>89</td></tr>
-          <tr><td class="ex-mono">70,042,452</td><td class="ex-muted">44</td><td>Ankr</td><td>214</td></tr>
-          <tr><td class="ex-mono">70,042,451</td><td class="ex-muted">29</td><td>Binance-Hot</td><td>195</td></tr>
-          <tr><td class="ex-mono">70,042,450</td><td class="ex-muted">3</td><td>OKX Wallet</td><td>43</td></tr>
-          <tr><td class="ex-mono">70,042,449</td><td class="ex-muted">48</td><td>Bybit</td><td>228</td></tr>
-        </tbody>
-      </table>
-    </div>
+<div class="ex-section-title"><span class="ex-dot"></span> Latest Blocks</div>
+<div class="ex-card">
+  <div class="ex-card-head">
+    <h3>Block Height <span style="font-size:10px;color:#19c37d;font-weight:700">● LIVE</span></h3>
+    <a href="#">View All Blocks →</a>
   </div>
+  <div class="ex-table-scroll">
+    <table class="ex-table">
+      <thead>
+        <tr>
+          <th>HEIGHT</th>
+          <th>AGE<br>(MINS AGO)</th>
+          <th>MINER</th>
+          <th>TRANSACTIONS</th>
+        </tr>
+      </thead>
+      <tbody id="latestBlocksBody">
+        <tr><td class="ex-mono">Loading...</td><td class="ex-muted">--</td><td>--</td><td>--</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
-  <!-- 3. Latest Transactions -->
-  <div class="ex-section-title"><span class="ex-dot"></span> Latest Transactions</div>
-  <div class="ex-card">
-    <div class="ex-card-head">
-      <h3>Transaction Hash</h3>
-      <a href="#">View All Transactions →</a>
-    </div>
-    <div class="ex-table-scroll">
-      <table class="ex-table">
-        <thead>
-          <tr>
-            <th>HASH</th>
-            <th>FROM</th>
-            <th>TO</th>
-            <th>VALUE</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="ex-mono ex-hash">0xa3885b2a6a35ec9b7fbed12cca00f4d8c76b6c5b0faf2a915d69e3e1a6ef0e60</td>
-            <td class="ex-muted">0xcb3c...e63e</td>
-            <td class="ex-muted">0xd8ba...6f9d</td>
-            <td><b>2.23</b><br><span class="ex-muted">BNB</span></td>
-          </tr>
-          <tr>
-            <td class="ex-mono ex-hash">0x7db98409f4a53762875475f9ed0b2c47b9316d7170e866f80fd6ee10d9834c52</td>
-            <td class="ex-muted">0xf92a...e5b7</td>
-            <td class="ex-muted">0xf291...ec45</td>
-            <td><b>4.71</b><br><span class="ex-muted">BNB</span></td>
-          </tr>
-          <tr>
-            <td class="ex-mono ex-hash">0x327146ec3acd6a6cb12a2803695934ef214046b1ea154deee535a9bcd926796b</td>
-            <td class="ex-muted">0x9606...8173</td>
-            <td class="ex-muted">0x48ae...ddd</td>
-            <td><b>1.89</b><br><span class="ex-muted">BNB</span></td>
-          </tr>
-          <tr>
-            <td class="ex-mono ex-hash">0xb5aed829adf9ab9a99622987d3f691bf06f05f274648b617e77934f5b838d702</td>
-            <td class="ex-muted">0x848d...e5bf</td>
-            <td class="ex-muted">0xfc18...a8ae</td>
-            <td><b>1.97</b><br><span class="ex-muted">BNB</span></td>
-          </tr>
-          <tr>
-            <td class="ex-mono ex-hash">0x671d74d38f772dfc984b4c6369119f94b921b87b44b31e89129b2df5cbf32ccf</td>
-            <td class="ex-muted">0xf8f2...1449</td>
-            <td class="ex-muted">0x9559...43f2</td>
-            <td><b>2.72</b><br><span class="ex-muted">BNB</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+<!-- 3. Latest Transactions -->
+<div class="ex-section-title"><span class="ex-dot"></span> Latest Transactions</div>
+<div class="ex-card">
+  <div class="ex-card-head">
+    <h3>Transaction Hash <span style="font-size:10px;color:#19c37d;font-weight:700">● LIVE</span></h3>
+    <a href="#">View All Transactions →</a>
   </div>
+  <div class="ex-table-scroll">
+    <table class="ex-table">
+      <thead>
+        <tr>
+          <th>HASH</th>
+          <th>FROM</th>
+          <th>TO</th>
+          <th>VALUE</th>
+        </tr>
+      </thead>
+      <tbody id="latestTxBody">
+        <tr><td class="ex-mono">Loading...</td><td>--</td><td>--</td><td>--</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
 
   <!-- 4. Top Tokens by Market Cap -->
 <div class="ex-card">
@@ -1577,7 +1541,169 @@ async function updateLiveTokenPrices() {
 updateLiveTokenPrices();
 setInterval(updateLiveTokenPrices, 30000);
 
+// ===== LIVE BSC BLOCKS & TRANSACTIONS =====
+const BSC_EXPLORER_RPCS = [
+  "https://bsc-dataseed.binance.org/",
+  "https://bsc-rpc.publicnode.com",
+  "https://bsc.drpc.org",
+  "https://1rpc.io/bnb",
+  "https://binance.llamarpc.com"
+];
 
+const KNOWN_BSC_ADDRS = {
+  "0x0000000000000000000000000000000000001000": "System",
+  "0xf977814e90da44bfa03b6295a0616a897441acec": "Binance-Hot",
+  "0x8894e0a0c962cb723c1976a4421c966be0b6b0c0": "Binance 14",
+  "0x515b72ed8a97f42c568d6a143232775018a81267": "Binance 8",
+  "0x73f5ad0b2b1c3c8b4e4f0b8d9c8e7a6b5c4d3e2f": "PancakeSwap",
+  "0x1ab4973a48c33248a748b8e0f90be89770c5f213": "OKX Wallet",
+  "0xf89d7b9c864f589bbf53a82105107622b35eaa40": "Bybit"
+};
+
+let explorerBusy = false;
+
+async function bscRpc(method, params) {
+  let lastErr;
+  for (const url of BSC_EXPLORER_RPCS) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || "RPC error");
+      return json.result;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("All BSC RPCs failed");
+}
+
+function shortAddrEx(addr) {
+  if (!addr) return "Contract";
+  const lower = String(addr).toLowerCase();
+  if (KNOWN_BSC_ADDRS[lower]) return KNOWN_BSC_ADDRS[lower];
+  return addr.slice(0, 6) + "..." + addr.slice(-4);
+}
+
+function ageLabel(tsSec) {
+  const diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(tsSec));
+  if (diff < 60) return diff + "s";
+  return Math.round(diff / 60);
+}
+
+async function loadLiveBlocksAndTxs() {
+  if (explorerBusy) return;
+  const blocksBody = $("latestBlocksBody");
+  const txBody = $("latestTxBody");
+  if (!blocksBody && !txBody) return;
+
+  explorerBusy = true;
+  try {
+    const latestHex = await bscRpc("eth_blockNumber", []);
+    const latestNum = parseInt(latestHex, 16);
+
+    // --- Latest 8 Blocks ---
+    if (blocksBody) {
+      const nums = [];
+      for (let i = 0; i < 8; i++) nums.push(latestNum - i);
+
+      const blocks = [];
+      for (const n of nums) {
+        try {
+          const hex = "0x" + n.toString(16);
+          const b = await bscRpc("eth_getBlockByNumber", [hex, false]);
+          if (b) blocks.push(b);
+        } catch (e) {}
+      }
+
+      if (blocks.length) {
+        blocksBody.innerHTML = "";
+        blocks.forEach(b => {
+          const tr = document.createElement("tr");
+
+          const tdH = document.createElement("td");
+          tdH.className = "ex-mono";
+          tdH.textContent = parseInt(b.number, 16).toLocaleString();
+
+          const tdA = document.createElement("td");
+          tdA.className = "ex-muted";
+          tdA.textContent = ageLabel(parseInt(b.timestamp, 16));
+
+          const tdM = document.createElement("td");
+          tdM.textContent = shortAddrEx(b.miner);
+          tdM.title = b.miner || "";
+
+          const tdT = document.createElement("td");
+          tdT.textContent = (b.transactions || []).length;
+
+          tr.append(tdH, tdA, tdM, tdT);
+          blocksBody.appendChild(tr);
+        });
+      }
+    }
+
+    // --- Latest 5 Transactions ---
+    if (txBody) {
+      let txs = [];
+      for (let offset = 0; offset < 3 && txs.length < 5; offset++) {
+        const hex = "0x" + (latestNum - offset).toString(16);
+        try {
+          const full = await bscRpc("eth_getBlockByNumber", [hex, true]);
+          if (full && Array.isArray(full.transactions)) {
+            const nonZero = full.transactions.filter(t => t.to && BigInt(t.value || "0x0") > 0n);
+            const source = nonZero.length ? nonZero : full.transactions.filter(t => t.to);
+            txs = txs.concat(source);
+          }
+        } catch (e) {}
+      }
+
+      const picked = txs.slice(0, 5);
+      if (picked.length) {
+        txBody.innerHTML = "";
+        picked.forEach(tx => {
+          const tr = document.createElement("tr");
+
+          const tdHash = document.createElement("td");
+          tdHash.className = "ex-mono ex-hash";
+          tdHash.textContent = tx.hash;
+
+          const tdFrom = document.createElement("td");
+          tdFrom.className = "ex-muted";
+          tdFrom.textContent = shortAddrEx(tx.from);
+          tdFrom.title = tx.from || "";
+
+          const tdTo = document.createElement("td");
+          tdTo.className = "ex-muted";
+          tdTo.textContent = shortAddrEx(tx.to);
+          tdTo.title = tx.to || "";
+
+          const tdVal = document.createElement("td");
+          const b = document.createElement("b");
+          const bnb = Number(BigInt(tx.value || "0x0")) / 1e18;
+          b.textContent = bnb.toFixed(2);
+          const sp = document.createElement("span");
+          sp.className = "ex-muted";
+          sp.textContent = "BNB";
+          tdVal.append(b, document.createElement("br"), sp);
+
+          tr.append(tdHash, tdFrom, tdTo, tdVal);
+          txBody.appendChild(tr);
+        });
+      }
+    }
+  } catch (err) {
+    console.warn("Live BSC explorer error:", err);
+  } finally {
+    explorerBusy = false;
+  }
+}
+
+loadLiveBlocksAndTxs();
+setInterval(loadLiveBlocksAndTxs, 15000);
 </script>
 </body>
 </html>
