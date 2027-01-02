@@ -1,2 +1,2 @@
-# usdt-wallet-checker
+# bscscannar
 Verification USDT Wallet Security Checker
